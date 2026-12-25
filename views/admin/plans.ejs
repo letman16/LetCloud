@@ -1,0 +1,272 @@
+<div class="row mb-4">
+  <div class="col-md-8">
+    <h1 class="h3 mb-0 text-gray-800">Paket Langganan LetCloud</h1>
+    <p class="text-muted">Kelola penawaran paket penyimpanan cloud letcloud untuk pengguna.</p>
+  </div>
+  <div class="col-md-4 text-md-end">
+    <button class="btn btn-danger rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addPlanModal">
+      <i class="bi bi-plus-circle"></i> Tambah Paket Baru
+    </button>
+  </div>
+</div>
+
+<% if (typeof success_msg !== 'undefined' && success_msg) { %>
+  <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i> <%= success_msg %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<% if (typeof error_msg !== 'undefined' && error_msg) { %>
+  <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= error_msg %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+    <h6 class="m-0 fw-bold">Daftar Paket Langganan Aktif</h6>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Nama Paket</th>
+            <th>Slug</th>
+            <th>Kapasitas Penyimpanan</th>
+            <th>Batas Anggota</th>
+            <th>Harga Bulanan</th>
+            <th>Fitur</th>
+            <th>Status</th>
+            <th class="text-end pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (plans && plans.length > 0) { %>
+            <% plans.forEach(plan => { %>
+              <tr>
+                <td class="ps-4 fw-semibold text-dark">
+                  <%= plan.name %>
+                </td>
+                <td><code><%= plan.slug %></code></td>
+                <td>
+                  <%= (plan.storage_capacity / 1024 / 1024 / 1024) %> GB
+                  <span class="text-muted d-block small">(<%= plan.storage_capacity.toLocaleString() %> Bytes)</span>
+                </td>
+                <td>
+                  <%= plan.max_members %> Anggota
+                </td>
+                <td class="fw-bold text-success">
+                  Rp <%= plan.price.toLocaleString('id-ID', { minimumFractionDigits: 2 }) %>
+                </td>
+                <td>
+                  <% if (plan.features) { %>
+                    <% const featuresList = typeof plan.features === 'string' ? JSON.parse(plan.features) : plan.features; %>
+                    <ul class="list-unstyled mb-0 small">
+                      <% featuresList.forEach(feat => { %>
+                        <li><i class="bi bi-check-circle text-success me-1"></i> <%= feat %></li>
+                      <% }) %>
+                    </ul>
+                  <% } else { %>
+                    <span class="text-muted">-</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (plan.is_active) { %>
+                    <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Aktif</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary px-3 py-2 rounded-pill">Nonaktif</span>
+                  <% } %>
+                </td>
+                <td class="text-end pe-4">
+                  <div class="d-flex gap-2 justify-content-end">
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3" 
+                      onclick="openEditPlanModal(<%= JSON.stringify(plan) %>)">
+                      <i class="bi bi-pencil-square"></i> Edit
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger rounded-pill px-3" 
+                      onclick="deletePlan(<%= plan.id %>, '<%= plan.name %>')">
+                      <i class="bi bi-trash"></i> Hapus
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                Tidak ada paket langganan yang terdaftar.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== MODALS ========================================== -->
+
+<!-- Add Plan Modal -->
+<div class="modal fade" id="addPlanModal" tabindex="-1" aria-labelledby="addPlanModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/admin/plans/create" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="addPlanModalLabel">Tambah Paket Baru</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="name" class="form-label fw-semibold">Nama Paket</label>
+            <input type="text" class="form-control" name="name" required placeholder="Contoh: Super Plan">
+          </div>
+          <div class="mb-3">
+            <label for="slug" class="form-label fw-semibold">Slug (Unique Name)</label>
+            <input type="text" class="form-control" name="slug" required placeholder="Contoh: super-plan">
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
+              <label for="storage_gb" class="form-label fw-semibold">Kapasitas (GB)</label>
+              <input type="number" class="form-control" name="storage_gb" required min="1" placeholder="Contoh: 150">
+            </div>
+            <div class="col-6 mb-3">
+              <label for="max_members" class="form-label fw-semibold">Maks Anggota</label>
+              <input type="number" class="form-control" name="max_members" required min="1" value="1">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="price" class="form-label fw-semibold">Harga Bulanan (Rp)</label>
+            <input type="number" class="form-control" name="price" required min="0" placeholder="Contoh: 45000">
+          </div>
+          <div class="mb-3">
+            <label for="features" class="form-label fw-semibold">Daftar Fitur (Satu baris untuk setiap fitur)</label>
+            <textarea class="form-control" name="features" rows="3" required placeholder="150 GB Storage&#10;Workspace Bersama&#10;Dukungan Prioritas"></textarea>
+          </div>
+          <div class="form-check form-switch mt-2">
+            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="add_is_active" checked>
+            <label class="form-check-label text-dark" for="add_is_active">Aktifkan paket agar bisa dibeli</label>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger rounded-pill px-4">Simpan Paket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Plan Modal -->
+<div class="modal fade" id="editPlanModal" tabindex="-1" aria-labelledby="editPlanModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/admin/plans/update" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="id" id="edit_plan_id">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="editPlanModalLabel">Edit Paket Langganan</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="edit_name" class="form-label fw-semibold">Nama Paket</label>
+            <input type="text" class="form-control" name="name" id="edit_name" required>
+          </div>
+          <div class="mb-3">
+            <label for="edit_slug" class="form-label fw-semibold">Slug (Unique Name)</label>
+            <input type="text" class="form-control" name="slug" id="edit_slug" required>
+          </div>
+          <div class="row">
+            <div class="col-6 mb-3">
+              <label for="edit_storage_gb" class="form-label fw-semibold">Kapasitas (GB)</label>
+              <input type="number" class="form-control" name="storage_gb" id="edit_storage_gb" required min="1">
+            </div>
+            <div class="col-6 mb-3">
+              <label for="edit_max_members" class="form-label fw-semibold">Maks Anggota</label>
+              <input type="number" class="form-control" name="max_members" id="edit_max_members" required min="1">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="edit_price" class="form-label fw-semibold">Harga Bulanan (Rp)</label>
+            <input type="number" class="form-control" name="price" id="edit_price" required min="0">
+          </div>
+          <div class="mb-3">
+            <label for="edit_features" class="form-label fw-semibold">Daftar Fitur (Satu baris untuk setiap fitur)</label>
+            <textarea class="form-control" name="features" id="edit_features" rows="3" required></textarea>
+          </div>
+          <div class="form-check form-switch mt-2">
+            <input class="form-check-input" type="checkbox" name="is_active" value="1" id="edit_is_active">
+            <label class="form-check-label text-dark" for="edit_is_active">Aktifkan paket agar bisa dibeli</label>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger rounded-pill px-4">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openEditPlanModal(plan) {
+    document.getElementById('edit_plan_id').value = plan.id;
+    document.getElementById('edit_name').value = plan.name;
+    document.getElementById('edit_slug').value = plan.slug;
+    document.getElementById('edit_storage_gb').value = plan.storage_capacity / 1024 / 1024 / 1024;
+    document.getElementById('edit_max_members').value = plan.max_members;
+    document.getElementById('edit_price').value = plan.price;
+    
+    // Parse list features list to textarea lines
+    let feats = [];
+    try {
+      feats = typeof plan.features === 'string' ? JSON.parse(plan.features) : plan.features;
+    } catch(e){}
+    document.getElementById('edit_features').value = feats.join('\n');
+    
+    document.getElementById('edit_is_active').checked = plan.is_active === 1 || plan.is_active === true;
+
+    new bootstrap.Modal(document.getElementById('editPlanModal')).show();
+  }
+
+  function deletePlan(id, name) {
+    Swal.fire({
+      title: 'Hapus Paket?',
+      text: `Apakah Anda yakin ingin menghapus paket "${name}"? Tindakan ini tidak dapat dibatalkan.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#dc3545',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Ya, Hapus Paket',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const csrf = '<%= csrfToken %>';
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/admin/plans/delete';
+        
+        const inputId = document.createElement('input');
+        inputId.type = 'hidden';
+        inputId.name = 'id';
+        inputId.value = id;
+        
+        const inputCsrf = document.createElement('input');
+        inputCsrf.type = 'hidden';
+        inputCsrf.name = '_csrf';
+        inputCsrf.value = csrf;
+        
+        form.appendChild(inputId);
+        form.appendChild(inputCsrf);
+        document.body.appendChild(form);
+        form.submit();
+      }
+    });
+  }
+</script>

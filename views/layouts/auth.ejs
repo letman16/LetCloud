@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/manifest.json">
+  <title><%= typeof title !== 'undefined' ? title + ' - LetCloud' : 'LetCloud - Cloud Storage' %></title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.1/dist/sweetalert2.min.css">
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100" style="background: linear-gradient(135deg, #e8f0fe 0%, #c2e7ff 100%);">
+
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+          <a href="/" class="text-decoration-none d-inline-flex align-items-center gap-2 fs-2 fw-bold text-primary">
+            <i class="bi bi-cloud-sun-fill"></i> LetCloud
+          </a>
+          <p class="text-muted">Cloud Storage Modern, Cepat & Aman untuk Indonesia</p>
+        </div>
+        
+        <div class="card glass-card p-4 shadow-lg border-0">
+          <%- body %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.1/dist/sweetalert2.all.min.js"></script>
+  <script>
+    <% if (typeof success_msg !== 'undefined' && success_msg) { %>
+      Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: '<%= success_msg %>',
+        confirmButtonColor: '#0b57d0'
+      });
+    <% } %>
+
+    <% if (typeof error_msg !== 'undefined' && error_msg) { %>
+      Swal.fire({
+        icon: 'error',
+        title: 'Kesalahan',
+        text: '<%= error_msg %>',
+        confirmButtonColor: '#0b57d0'
+      });
+    <% } %>
+  </script>
+  <script src="/js/pwa-prompt.js"></script>
+</body>
+</html>

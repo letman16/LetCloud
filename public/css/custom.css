@@ -1,0 +1,482 @@
+/* Import Modern Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --primary-color: #0b57d0;
+  --primary-hover: #0842a0;
+  --primary-light: #e8f0fe;
+  --bg-main: #f8fafd;
+  --bg-card: #ffffff;
+  --text-main: #1f1f1f;
+  --text-muted: #5e5e5e;
+  --border-color: #e3e7ed;
+  --sidebar-width: 260px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Glassmorphism card utility */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  transition: all 0.25s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Global Layout */
+.layout-wrapper {
+  display: flex;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* Sidebar Styling */
+.app-sidebar {
+  width: var(--sidebar-width);
+  background-color: #ffffff;
+  border-right: 1px solid var(--border-color);
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-brand {
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  padding-left: 0.5rem;
+  text-decoration: none;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-grow: 1;
+}
+
+.sidebar-item {
+  margin-bottom: 0.25rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: 12px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.sidebar-link:hover {
+  background-color: #f1f3f4;
+  color: var(--text-main);
+}
+
+.sidebar-link.active {
+  background-color: var(--primary-light);
+  color: var(--primary-color);
+}
+
+.sidebar-link i {
+  font-size: 1.25rem;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-color);
+  padding-top: 1rem;
+}
+
+/* Main Content Area */
+.app-main {
+  flex-grow: 1;
+  width: calc(100% - var(--sidebar-width));
+  min-width: 0;
+  max-width: 100%;
+  margin-left: var(--sidebar-width);
+  padding: 2rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s ease;
+}
+
+.app-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.app-navbar > *,
+.app-main > *,
+.app-main > .flex-grow-1 {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.workspace-switcher {
+  max-width: min(420px, 45vw);
+}
+
+.workspace-switcher-label {
+  display: inline-block;
+  min-width: 0;
+}
+
+/* File Manager UI */
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.file-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.file-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: #c2e7ff;
+  background-color: #f8fafd;
+}
+
+.file-card.selected {
+  background-color: #e8f0fe;
+  border-color: #a8c7fa;
+}
+
+.file-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+.file-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-main);
+}
+
+.file-actions {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.file-card:hover .file-actions {
+  opacity: 1;
+}
+
+.file-card:focus-within .file-actions {
+  opacity: 1;
+}
+
+.file-access-badge {
+  min-height: 1.35rem;
+}
+
+@media (hover: none) {
+  .file-actions {
+    opacity: 1;
+  }
+}
+
+/* Breadcrumb Styling */
+.custom-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  list-style: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.custom-breadcrumb-item {
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.custom-breadcrumb-item a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.custom-breadcrumb-item a:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.custom-breadcrumb-item + .custom-breadcrumb-item::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--text-muted);
+}
+
+.custom-breadcrumb-item.active {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* Storage Progress Bar */
+.storage-meter {
+  margin-top: 1rem;
+}
+
+.storage-bar-container {
+  height: 8px;
+  background-color: #e3e7ed;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.storage-bar-used {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #34a853, #fbbc05, #ea4335);
+  background-size: 200% 100%;
+  transition: width 0.4s ease;
+}
+
+.upload-progress-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 360px;
+  max-width: calc(100vw - 40px);
+  z-index: 1050;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.trash-root-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trash-root-card:hover {
+  border-color: #a8c7fa !important;
+  box-shadow: 0 0.4rem 1rem rgba(60, 64, 67, 0.1);
+}
+
+.trash-root-icon {
+  flex: 0 0 auto;
+  font-size: 2.75rem;
+  line-height: 1;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Responsive Overrides */
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+  }
+  
+  .app-sidebar.show {
+    transform: translateX(0);
+  }
+
+  .app-main {
+    margin-left: 0;
+    width: 100%;
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .app-main {
+    width: 100%;
+    max-width: 100vw;
+    padding: 1rem;
+    overflow-x: hidden;
+  }
+
+  .app-navbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .navbar-primary {
+    width: 100%;
+  }
+
+  .navbar-primary > .dropdown {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .workspace-switcher {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .workspace-switcher-label {
+    max-width: calc(100vw - 155px);
+  }
+
+  .navbar-secondary {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .user-menu-label {
+    display: inline-block;
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  .app-main .card,
+  .app-main form,
+  .app-main .input-group {
+    max-width: 100%;
+  }
+
+  .file-manager-card {
+    padding: 1rem !important;
+    border-radius: 1rem !important;
+  }
+
+  .file-manager-header {
+    align-items: stretch !important;
+  }
+
+  .file-manager-header > div:first-child,
+  .file-manager-actions {
+    width: 100%;
+  }
+
+  .file-manager-actions {
+    display: grid !important;
+    grid-template-columns: auto repeat(4, 38px);
+    justify-content: space-between;
+    gap: 0.4rem !important;
+  }
+
+  .file-manager-actions .btn-group {
+    margin-right: 0 !important;
+  }
+
+  .directory-toolbar > div {
+    width: 100%;
+  }
+
+  .directory-toolbar > div:last-child {
+    justify-content: space-between;
+  }
+
+  .file-manager-card .input-group {
+    flex-wrap: nowrap;
+  }
+
+  .file-manager-card .input-group .form-control {
+    min-width: 0;
+  }
+
+  .file-manager-card .text-center.py-5 {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .upload-progress-panel {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+    max-width: none;
+  }
+
+  #explorer-list-view th:nth-child(3),
+  #explorer-list-view td:nth-child(3),
+  #explorer-list-view th:nth-child(4),
+  #explorer-list-view td:nth-child(4),
+  #explorer-list-view th:nth-child(5),
+  #explorer-list-view td:nth-child(5) {
+    display: none;
+  }
+
+  #explorer-list-view td:nth-child(2) span span {
+    max-width: 42vw !important;
+  }
+
+  .trash-manager-card {
+    padding: 1rem !important;
+  }
+
+  .trash-content-table th:nth-child(2),
+  .trash-content-table td:nth-child(2),
+  .trash-content-table th:nth-child(3),
+  .trash-content-table td:nth-child(3) {
+    display: none;
+  }
+}
+
+.text-decoration-underline-hover:hover {
+  text-decoration: underline !important;
+}

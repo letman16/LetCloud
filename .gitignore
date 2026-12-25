@@ -1,0 +1,17 @@
+# Node.js
+node_modules/
+.env
+.env.*
+
+# Storage & Temporary
+scratch/
+tmp/
+uploads/
+public/uploads/
+logs/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

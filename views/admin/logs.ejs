@@ -1,0 +1,48 @@
+<div class="card border-0 shadow-sm p-4 bg-white rounded-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold mb-0"><i class="bi bi-journal-code text-primary"></i> Log Audit Aktivitas Sistem</h5>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle table-striped table-sm">
+      <thead>
+        <tr class="text-muted small">
+          <th>Waktu</th>
+          <th>User</th>
+          <th>Workspace ID</th>
+          <th>Aktivitas</th>
+          <th>Detail Deskripsi</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% logsList.forEach(log => { %>
+          <tr style="font-size: 0.9rem;">
+            <td class="text-muted small"><%= log.created_at %></td>
+            <td>
+              <strong><%= log.user_name || 'System' %></strong>
+              <div class="text-muted small" style="font-size: 0.75rem;"><%= log.user_email || '-' %></div>
+            </td>
+            <td><span class="badge bg-light text-dark"><%= log.workspace_id || 'Global' %></span></td>
+            <td>
+              <span class="badge <%= 
+                log.activity === 'Login' ? 'bg-success' : 
+                log.activity === 'Upload' ? 'bg-primary' : 
+                log.activity === 'Download' ? 'bg-info' : 
+                log.activity === 'Delete' ? 'bg-danger' : 
+                'bg-secondary' 
+              %>">
+                <%= log.activity %>
+              </span>
+            </td>
+            <td><span class="text-muted"><%= log.details %></span></td>
+            <td><code class="small"><%= log.ip_address || '127.0.0.1' %></code></td>
+          </tr>
+        <% }) %>
+        <% if (logsList.length === 0) { %>
+          <tr><td colspan="6" class="text-center text-muted py-3">Belum ada log terekam.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>

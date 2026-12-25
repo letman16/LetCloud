@@ -1,0 +1,376 @@
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-8">
+    <div class="card glass-card h-100 p-4 border-0">
+      <h4 class="fw-bold mb-3 text-dark">Halo, <%= user.fullName %>!</h4>
+      <p class="text-muted">Selamat datang kembali di LetCloud. Berikut ringkasan kapasitas penyimpanan workspace aktif Anda saat ini.</p>
+      
+      <!-- Storage usage visualizer -->
+      <div class="row align-items-center mt-4">
+        <div class="col-md-5 text-center border-end py-2">
+          <h1 class="fw-bold text-primary mb-0" style="font-size: 3rem;"><%= storageInfo.percentage %>%</h1>
+          <span class="small fw-semibold text-muted">Kapasitas Terpakai</span>
+        </div>
+        
+        <div class="col-md-7 ps-md-4 py-2">
+          <div class="d-flex justify-content-between mb-1 small fw-semibold text-muted">
+            <span><%= storageInfo.usedStr %></span>
+            <span><%= storageInfo.capacityStr %></span>
+          </div>
+          <div class="storage-meter mb-3">
+            <div class="storage-bar-container" style="height: 12px;">
+              <div class="storage-bar-used" style="width: <%= storageInfo.percentage %>%"></div>
+            </div>
+          </div>
+          <div class="small text-muted">
+            <i class="bi bi-info-circle me-1 text-primary"></i>
+            Anda menggunakan paket <strong><%= activeWorkspace.planName %></strong> dengan limit kapasitas <%= storageInfo.capacityStr %>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card glass-card h-100 p-4 border-0 bg-primary text-white d-flex flex-column justify-content-between">
+      <div>
+        <h5 class="fw-bold mb-2">Workspace Aktif</h5>
+        <div class="badge bg-white text-primary mb-3"><%= activeWorkspace.type === 'family' ? 'Family Workspace' : 'Personal Workspace' %></div>
+        <p class="small text-white-50">Menggunakan model penyimpanan kolaboratif. Semua file dienkripsi dan terlindung di server lokal.</p>
+      </div>
+      <div>
+        <a href="/subscription" class="btn btn-light btn-sm text-primary fw-bold w-100 rounded-pill py-2">
+          Kelola Workspace <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Stats counter row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card border p-3 bg-white rounded-4 shadow-sm d-flex flex-row align-items-center gap-3">
+      <div class="bg-primary-subtle text-primary p-3 rounded-3"><i class="bi bi-file-earmark-text fs-3"></i></div>
+      <div>
+        <h4 class="mb-0 fw-bold"><%= stats.fileCount %></h4>
+        <span class="text-muted small">Total File</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border p-3 bg-white rounded-4 shadow-sm d-flex flex-row align-items-center gap-3">
+      <div class="bg-success-subtle text-success p-3 rounded-3"><i class="bi bi-folder-fill fs-3"></i></div>
+      <div>
+        <h4 class="mb-0 fw-bold"><%= stats.folderCount %></h4>
+        <span class="text-muted small">Folder</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border p-3 bg-white rounded-4 shadow-sm d-flex flex-row align-items-center gap-3">
+      <div class="bg-warning-subtle text-warning p-3 rounded-3"><i class="bi bi-link-45deg fs-3"></i></div>
+      <div>
+        <h4 class="mb-0 fw-bold"><%= stats.shareCount %></h4>
+        <span class="text-muted small">Link Berbagi</span>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card border p-3 bg-white rounded-4 shadow-sm d-flex flex-row align-items-center gap-3">
+      <div class="bg-danger-subtle text-danger p-3 rounded-3"><i class="bi bi-people-fill fs-3"></i></div>
+      <div>
+        <h4 class="mb-0 fw-bold"><%= stats.memberCount %></h4>
+        <span class="text-muted small">Anggota Keluarga</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tables section -->
+<div class="row g-4">
+  <!-- Recent Files -->
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 bg-white rounded-4 shadow-sm p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock me-2"></i> File Terbaru</h5>
+        <a href="/files" class="text-primary text-decoration-none small">Lihat Semua</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr class="text-muted small">
+              <th scope="col">Nama File</th>
+              <th scope="col">Ukuran</th>
+              <th scope="col">Tanggal Upload</th>
+              <th scope="col" class="text-end">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentFiles.length > 0) { %>
+              <% recentFiles.forEach(file => { %>
+                <tr>
+                  <td>
+                    <span class="d-flex align-items-center gap-2" style="cursor: pointer;" onclick="previewFile(<%= file.id %>, '<%= file.original_name.replace(/'/g, "\\'") %>', '<%= file.mime_type %>')">
+                      <i class="bi <%= file.iconClass %> text-primary fs-4"></i>
+                      <span class="text-truncate text-primary text-decoration-underline-hover" style="max-width: 200px;"><%= file.original_name %></span>
+                    </span>
+                  </td>
+                  <td><%= file.sizeStr %></td>
+                  <td class="small text-muted"><%= file.uploadedAt %></td>
+                  <td class="text-end">
+                    <button class="btn btn-outline-secondary btn-sm rounded-circle" type="button" onclick="openDashboardItemActions(<%= file.id %>, '<%= file.original_name.replace(/'/g, "\\'") %>', '<%= file.mime_type %>')">
+                      <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="4" class="text-center py-4 text-muted small">Belum ada file di workspace ini. Silakan upload file pertama Anda!</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Shared Links -->
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 bg-white rounded-4 shadow-sm p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-link-45deg me-1"></i> Link Berbagi Aktif</h5>
+        <a href="/shares" class="text-primary text-decoration-none small">Lihat Semua</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr class="text-muted small">
+              <th scope="col">Item</th>
+              <th scope="col" class="text-center">Klik</th>
+              <th scope="col" class="text-end">Unduh</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (sharedLinks.length > 0) { %>
+              <% sharedLinks.forEach(link => { %>
+                <tr>
+                  <td>
+                    <span class="d-flex align-items-center gap-2">
+                      <i class="bi <%= link.file_id ? 'bi-file-earmark-text' : 'bi-folder' %> text-muted"></i>
+                      <span class="text-truncate" style="max-width: 130px;"><%= link.item_name %></span>
+                    </span>
+                  </td>
+                  <td class="text-center fw-semibold text-primary"><%= link.click_count %></td>
+                  <td class="text-end fw-bold text-success"><%= link.download_count %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="3" class="text-center py-4 text-muted small">Belum ada link berbagi yang aktif.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Item Actions Modal -->
+<div class="modal fade" id="itemActionsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold text-truncate" id="actions-modal-title">Nama Item</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="d-grid gap-2" id="actions-container">
+          <!-- Action buttons injected dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- File Preview Modal -->
+<div class="modal fade" id="filePreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow" style="overflow: hidden;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-truncate" id="preview-modal-title">Nama File</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center p-0 bg-dark-subtle d-flex justify-content-center align-items-center" style="min-height: 350px;">
+        <div id="preview-content-container" class="w-100 p-3">
+          <!-- Preview element (img, iframe, video, audio) injected dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openDashboardItemActions(id, name, mimeType) {
+  document.getElementById('actions-modal-title').textContent = name;
+  const container = document.getElementById('actions-container');
+  container.innerHTML = '';
+
+  // 1. Lihat File (Preview)
+  const btnPreview = document.createElement('button');
+  btnPreview.className = 'btn btn-outline-primary rounded-pill text-start py-2 px-3 fw-semibold small';
+  btnPreview.innerHTML = '<i class="bi bi-eye me-2"></i> Lihat File';
+  btnPreview.onclick = () => {
+    bootstrap.Modal.getInstance(document.getElementById('itemActionsModal')).hide();
+    previewFile(id, name, mimeType);
+  };
+  container.appendChild(btnPreview);
+
+  // 2. Download File
+  const btnDownload = document.createElement('a');
+  btnDownload.className = 'btn btn-outline-dark rounded-pill text-start py-2 px-3 fw-semibold small';
+  btnDownload.href = `/files/download/${id}`;
+  btnDownload.innerHTML = '<i class="bi bi-download me-2"></i> Unduh File';
+  btnDownload.onclick = () => {
+    bootstrap.Modal.getInstance(document.getElementById('itemActionsModal')).hide();
+  };
+  container.appendChild(btnDownload);
+
+  // Divider
+  const hr = document.createElement('hr');
+  hr.className = 'my-1 text-muted';
+  container.appendChild(hr);
+
+  // 3. Delete
+  const btnDelete = document.createElement('button');
+  btnDelete.className = 'btn btn-danger rounded-pill text-start py-2 px-3 fw-semibold small';
+  btnDelete.innerHTML = '<i class="bi bi-trash me-2"></i> Hapus';
+  btnDelete.onclick = () => {
+    bootstrap.Modal.getInstance(document.getElementById('itemActionsModal')).hide();
+    deleteDashboardItem(id);
+  };
+  container.appendChild(btnDelete);
+
+  new bootstrap.Modal(document.getElementById('itemActionsModal')).show();
+}
+
+function deleteDashboardItem(id) {
+  Swal.fire({
+    title: 'Hapus File?',
+    text: "File akan dipindahkan ke Recycle Bin.",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#ea4335',
+    cancelButtonColor: '#aaa',
+    confirmButtonText: 'Ya, Hapus',
+    cancelButtonText: 'Batal'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const csrf = '<%= csrfToken %>';
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/files/delete';
+      
+      const inputId = document.createElement('input');
+      inputId.type = 'hidden';
+      inputId.name = 'id';
+      inputId.value = id;
+      
+      const inputFolder = document.createElement('input');
+      inputFolder.type = 'hidden';
+      inputFolder.name = 'isFolder';
+      inputFolder.value = 'false';
+      
+      const inputCsrf = document.createElement('input');
+      inputCsrf.type = 'hidden';
+      inputCsrf.name = '_csrf';
+      inputCsrf.value = csrf;
+      
+      form.appendChild(inputId);
+      form.appendChild(inputFolder);
+      form.appendChild(inputCsrf);
+      document.body.appendChild(form);
+      form.submit();
+    }
+  });
+}
+
+function previewFile(id, name, mimeType) {
+  document.getElementById('preview-modal-title').textContent = name;
+  const container = document.getElementById('preview-content-container');
+  container.innerHTML = '<div class="spinner-border text-primary my-4" role="status"><span class="visually-hidden">Loading...</span></div>';
+  
+  new bootstrap.Modal(document.getElementById('filePreviewModal')).show();
+
+  const previewUrl = `/files/preview/${id}`;
+
+  setTimeout(() => {
+    container.innerHTML = '';
+    
+    if (mimeType.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = previewUrl;
+      img.className = 'img-fluid rounded shadow-sm';
+      img.style.maxHeight = '65vh';
+      img.alt = name;
+      container.appendChild(img);
+    } 
+    else if (mimeType === 'application/pdf') {
+      const iframe = document.createElement('iframe');
+      iframe.src = previewUrl;
+      iframe.style.width = '100%';
+      iframe.style.height = '60vh';
+      iframe.style.border = 'none';
+      container.appendChild(iframe);
+    } 
+    else if (mimeType.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.src = previewUrl;
+      video.controls = true;
+      video.autoplay = true;
+      video.className = 'w-100 rounded shadow-sm';
+      video.style.maxHeight = '60vh';
+      container.appendChild(video);
+    } 
+    else if (mimeType.startsWith('audio/')) {
+      const audio = document.createElement('audio');
+      audio.src = previewUrl;
+      audio.controls = true;
+      audio.autoplay = true;
+      audio.className = 'w-75 my-5';
+      container.appendChild(audio);
+    } 
+    else if (mimeType.startsWith('text/')) {
+      fetch(previewUrl)
+        .then(res => res.text())
+        .then(text => {
+          const pre = document.createElement('pre');
+          pre.className = 'text-start bg-light p-3 rounded border text-wrap mb-0 text-dark';
+          pre.style.maxHeight = '60vh';
+          pre.style.overflowY = 'auto';
+          pre.textContent = text;
+          container.appendChild(pre);
+        })
+        .catch(err => {
+          container.innerHTML = '<div class="text-danger py-4">Gagal memuat pratinjau teks.</div>';
+        });
+    } 
+    else {
+      const div = document.createElement('div');
+      div.className = 'py-5 text-center text-white';
+      div.innerHTML = `
+        <i class="bi bi-file-earmark-lock-fill text-white-50" style="font-size: 4rem;"></i>
+        <h5 class="mt-3 text-white">Pratinjau Tidak Tersedia</h5>
+        <p class="text-white-50 small">Pratinjau langsung untuk tipe file ini (${mimeType}) belum didukung.</p>
+        <a href="/files/download/${id}" class="btn btn-primary rounded-pill px-4 btn-sm mt-2">
+          <i class="bi bi-download"></i> Unduh untuk Membuka
+        </a>
+      `;
+      container.appendChild(div);
+    }
+  }, 300);
+}
+</script>

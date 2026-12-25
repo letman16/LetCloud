@@ -1,0 +1,38 @@
+<h3 class="fw-bold mb-3 text-center">Masuk ke LetCloud</h3>
+
+<form action="/auth/login" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  
+  <div class="mb-3">
+    <label for="email" class="form-label fw-semibold">Alamat Email</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+      <input type="email" class="form-control" id="email" name="email" required placeholder="nama@email.com">
+    </div>
+  </div>
+  
+  <div class="mb-3">
+    <div class="d-flex justify-content-between">
+      <label for="password" class="form-label fw-semibold">Password</label>
+      <a href="/auth/forgot-password" class="text-decoration-none small text-primary">Lupa Password?</a>
+    </div>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-lock"></i></span>
+      <input type="password" class="form-control" id="password" name="password" required placeholder="Masukkan password Anda">
+    </div>
+  </div>
+
+  <div class="mb-4 form-check">
+    <input type="checkbox" class="form-check-input" id="remember" name="remember">
+    <label class="form-check-label text-muted small" for="remember">Ingat Saya (Remember Me)</label>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-pill">
+    Masuk <i class="bi bi-box-arrow-in-right ms-1"></i>
+  </button>
+</form>
+
+<div class="text-center mt-4">
+  <span class="text-muted small">Belum punya akun?</span>
+  <a href="/auth/register" class="text-decoration-none small fw-semibold text-primary ms-1">Daftar Sekarang</a>
+</div>

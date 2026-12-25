@@ -1,0 +1,554 @@
+<div class="card file-manager-card border-0 bg-white rounded-4 shadow-sm p-4">
+  <!-- Explorer Header Actions -->
+  <div class="file-manager-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h4 class="fw-bold mb-1 text-dark"><i class="bi bi-folder-symlink me-2 text-primary"></i> File Manager</h4>
+      <p class="text-muted small mb-0">Kelola folder, file pribadi, dan file keluarga Anda di sini.</p>
+    </div>
+    
+    <div class="file-manager-actions d-flex flex-wrap gap-2 align-items-center">
+      <!-- View Mode Buttons -->
+      <div class="btn-group me-1" role="group">
+        <button type="button" class="btn btn-outline-secondary d-flex align-items-center justify-content-center" id="btn-view-grid" onclick="setViewMode('grid')" title="Grid View" style="width: 38px; height: 38px; border-radius: 20px 0 0 20px;">
+          <i class="bi bi-grid-3x3-gap-fill"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary d-flex align-items-center justify-content-center" id="btn-view-list" onclick="setViewMode('list')" title="List View" style="width: 38px; height: 38px; border-radius: 0 20px 20px 0;">
+          <i class="bi bi-list-task"></i>
+        </button>
+      </div>
+
+      <!-- Refresh Button -->
+      <a href="" class="btn btn-outline-secondary d-flex align-items-center justify-content-center rounded-circle" title="Refresh Explorer" style="width: 38px; height: 38px;">
+        <i class="bi bi-arrow-clockwise"></i>
+      </a>
+
+      <% if (canWriteCurrentFolder) { %>
+        <!-- Create Folder Button -->
+        <button class="btn btn-outline-primary d-flex align-items-center gap-2 rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#createFolderModal">
+          <i class="bi bi-folder-plus"></i> <span class="d-none d-sm-inline">Folder Baru</span>
+        </button>
+
+        <!-- Upload Dropdown / Trigger -->
+        <button class="btn btn-outline-primary d-flex align-items-center gap-2 rounded-pill px-3" onclick="triggerFolderUpload()">
+          <i class="bi bi-folder-symlink"></i> <span class="d-none d-sm-inline">Upload Folder</span>
+        </button>
+        <input type="file" id="hidden-folder-input" webkitdirectory directory class="d-none" onchange="handleFolderSelect(event)">
+
+        <button class="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-3" onclick="triggerUpload()">
+          <i class="bi bi-cloud-arrow-up"></i> <span class="d-none d-sm-inline">Upload File</span>
+        </button>
+        <input type="file" id="hidden-file-input" multiple class="d-none" onchange="handleFileSelect(event)">
+      <% } else { %>
+        <span class="badge rounded-pill bg-light text-muted border px-3 py-2">
+          <i class="bi bi-eye me-1"></i> Mode Baca
+        </span>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Breadcrumbs & Search -->
+  <div class="row align-items-center g-3 mb-4">
+    <div class="col-md-7">
+      <ul class="custom-breadcrumb mb-0">
+        <li class="custom-breadcrumb-item">
+          <a href="/files"><i class="bi bi-house-door-fill"></i> Root</a>
+        </li>
+        <% breadcrumbs.forEach(crumb => { %>
+          <li class="custom-breadcrumb-item">
+            <a href="/files?folder=<%= crumb.id %>"><%= crumb.name %></a>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+    <div class="col-md-5">
+      <form action="/files" method="GET" class="input-group">
+        <% if (currentFolderId) { %>
+          <input type="hidden" name="folder" value="<%= currentFolderId %>">
+        <% } %>
+        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" name="search" class="form-control bg-light border-start-0" placeholder="Cari file..." value="<%= searchQuery || '' %>">
+        <button type="submit" class="btn btn-primary">Cari</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Directory Statistics and Sort Controls -->
+  <div class="directory-toolbar d-flex flex-wrap justify-content-between align-items-center mb-4 bg-light p-3 rounded-4 border gap-2">
+    <div class="text-muted small">
+      <i class="bi bi-info-circle-fill me-1 text-primary"></i>
+      Folder Ini: <strong><%= folders.length %></strong> Folder, <strong><%= files.length %></strong> File 
+      (<strong class="text-success"><%= fileHelper.formatBytes(files.reduce((sum, f) => sum + (f.size || 0), 0)) %></strong>)
+    </div>
+    
+    <div class="d-flex align-items-center gap-2">
+      <span class="small text-muted">Urutkan:</span>
+      <div class="dropdown">
+        <button class="btn btn-white btn-sm border dropdown-toggle fw-semibold rounded-pill px-3 bg-white" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <% 
+            let sortLabel = 'Nama';
+            if (sortBy === 'date') sortLabel = 'Tanggal';
+            if (sortBy === 'size') sortLabel = 'Ukuran';
+            if (sortBy === 'type') sortLabel = 'Tipe';
+          %>
+          <%= sortLabel %> (<%= sortOrder === 'asc' ? 'A-Z' : 'Z-A' %>)
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+          <li><a class="dropdown-item <%= sortBy === 'name' && sortOrder === 'asc' ? 'active' : '' %>" href="/files?<%= currentFolderId ? 'folder=' + currentFolderId + '&' : '' %>sortBy=name&sortOrder=asc">Nama (A-Z)</a></li>
+          <li><a class="dropdown-item <%= sortBy === 'name' && sortOrder === 'desc' ? 'active' : '' %>" href="/files?<%= currentFolderId ? 'folder=' + currentFolderId + '&' : '' %>sortBy=name&sortOrder=desc">Nama (Z-A)</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item <%= sortBy === 'date' && sortOrder === 'desc' ? 'active' : '' %>" href="/files?<%= currentFolderId ? 'folder=' + currentFolderId + '&' : '' %>sortBy=date&sortOrder=desc">Baru Diupload</a></li>
+          <li><a class="dropdown-item <%= sortBy === 'date' && sortOrder === 'asc' ? 'active' : '' %>" href="/files?<%= currentFolderId ? 'folder=' + currentFolderId + '&' : '' %>sortBy=date&sortOrder=asc">Lama Diupload</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item <%= sortBy === 'size' && sortOrder === 'desc' ? 'active' : '' %>" href="/files?<%= currentFolderId ? 'folder=' + currentFolderId + '&' : '' %>sortBy=size&sortOrder=desc">Ukuran Terbesar</a></li>
+          <li><a class="dropdown-item <%= sortBy === 'size' && sortOrder === 'asc' ? 'active' : '' %>" href="/files?<%= currentFolderId ? 'folder=' + currentFolderId + '&' : '' %>sortBy=size&sortOrder=asc">Ukuran Terkecil</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item <%= sortBy === 'type' && sortOrder === 'asc' ? 'active' : '' %>" href="/files?<%= currentFolderId ? 'folder=' + currentFolderId + '&' : '' %>sortBy=type&sortOrder=asc">Tipe File</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Progress Floating Panel -->
+  <div id="upload-progress-panel" class="upload-progress-panel card shadow-lg border-0 d-none">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
+      <span class="fw-bold small">Mengupload File...</span>
+      <button type="button" class="btn-close btn-close-white" onclick="toggleProgressPanel(false)"></button>
+    </div>
+    <div class="card-body p-3" id="upload-queue-container" style="max-height: 240px; overflow-y: auto;">
+      <!-- Upload Queue Items will be injected here -->
+    </div>
+  </div>
+
+  <!-- Grid View Container -->
+  <div id="explorer-grid-view">
+    <!-- Folders Grid -->
+    <% if (folders.length > 0) { %>
+      <h6 class="fw-bold text-muted mb-3">Folders</h6>
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-4">
+        <% folders.forEach(folder => { %>
+          <div class="col">
+            <div class="card file-card p-3 h-100 position-relative" onclick="window.location.href='/files?folder=<%= folder.id %>'">
+              <div class="position-absolute top-0 start-0 m-2" onclick="event.stopPropagation()">
+                <% if (folder.canModify) { %>
+                  <input class="form-check-input folder-checkbox" type="checkbox" value="<%= folder.id %>" data-type="folder" onchange="updateBulkActions()">
+                <% } else { %>
+                  <i class="bi bi-eye text-muted small" title="Mode baca"></i>
+                <% } %>
+              </div>
+              <div class="file-icon"><i class="bi <%= folder.type === 'shared' ? 'bi-folder-symlink-fill text-warning' : 'bi-folder-fill text-primary' %>"></i></div>
+              <div class="file-name text-truncate" title="<%= folder.name %>"><%= folder.name %></div>
+              <% if (activeWorkspace.type === 'family') { %>
+                <div class="file-access-badge text-center mt-1">
+                  <span class="badge rounded-pill <%= folder.type === 'shared' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-muted border' %>">
+                    <i class="bi <%= folder.type === 'shared' ? 'bi-people-fill' : 'bi-lock-fill' %> me-1"></i><%= folder.type === 'shared' ? 'Shared' : 'Private' %>
+                  </span>
+                </div>
+              <% } %>
+              <div class="file-actions" onclick="event.stopPropagation()">
+                <button class="btn btn-sm btn-light border rounded-circle" type="button" onclick="openItemActions(<%= folder.id %>, '<%= folder.name.replace(/'/g, "\\'") %>', true, '', '<%= folder.type %>', <%= folder.canModify ? 'true' : 'false' %>)">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <!-- Files Grid -->
+    <% if (files.length > 0) { %>
+      <h6 class="fw-bold text-muted mb-3 mt-4">Files</h6>
+      <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-4">
+        <% files.forEach(file => { %>
+          <div class="col">
+            <div class="card file-card p-3 h-100 position-relative" onclick="previewFile(<%= file.id %>, '<%= file.original_name.replace(/'/g, "\\'") %>', '<%= file.mime_type %>')" style="cursor: pointer;">
+              <div class="position-absolute top-0 start-0 m-2" onclick="event.stopPropagation()">
+                <% if (file.canModify) { %>
+                  <input class="form-check-input file-checkbox" type="checkbox" value="<%= file.id %>" data-type="file" onchange="updateBulkActions()">
+                <% } else { %>
+                  <i class="bi bi-eye text-muted small" title="Mode baca"></i>
+                <% } %>
+              </div>
+              
+              <div class="file-icon text-center d-flex justify-content-center align-items-center" style="height: 90px; overflow: hidden;">
+                <% if (file.mime_type.startsWith('image/')) { %>
+                  <img src="/files/preview/<%= file.id %>" class="img-fluid rounded shadow-xs" style="max-height: 80px; object-fit: cover; border: 1px solid #ddd;" alt="<%= file.original_name %>">
+                <% } else { %>
+                  <i class="bi <%= file.iconClass %> fs-1 text-secondary"></i>
+                <% } %>
+              </div>
+              
+              <div class="file-name text-truncate text-center mt-2 fw-medium text-dark" title="<%= file.original_name %>"><%= file.original_name %></div>
+              <div class="text-center text-muted small" style="font-size: 0.75rem;"><%= file.sizeStr %></div>
+              <% if (activeWorkspace.type === 'family') { %>
+                <div class="file-access-badge text-center mt-1">
+                  <span class="badge rounded-pill <%= file.type === 'shared' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-muted border' %>">
+                    <i class="bi <%= file.type === 'shared' ? 'bi-people-fill' : 'bi-lock-fill' %> me-1"></i><%= file.type === 'shared' ? 'Shared' : 'Private' %>
+                  </span>
+                </div>
+              <% } %>
+              
+              <div class="file-actions" onclick="event.stopPropagation()">
+                <button class="btn btn-sm btn-light border rounded-circle" type="button" onclick="openItemActions(<%= file.id %>, '<%= file.original_name.replace(/'/g, "\\'") %>', false, '<%= file.mime_type %>', '<%= file.type %>', <%= file.canModify ? 'true' : 'false' %>)">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- List View Container (Consolidated Folders + Files Table) -->
+  <div id="explorer-list-view" class="d-none">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr class="text-muted small">
+            <th scope="col" style="width: 40px;">
+              <input class="form-check-input" type="checkbox" id="check-all-files-list" onchange="toggleCheckAllFiles(this)">
+            </th>
+            <th scope="col">Nama</th>
+            <th scope="col">Ukuran</th>
+            <th scope="col">Tipe</th>
+            <th scope="col">Tanggal Modifikasi</th>
+            <th scope="col" class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Folders Rows -->
+          <% folders.forEach(folder => { %>
+            <tr>
+              <td>
+                <% if (folder.canModify) { %>
+                  <input class="form-check-input folder-checkbox" type="checkbox" value="<%= folder.id %>" data-type="folder" onchange="updateBulkActions()">
+                <% } else { %>
+                  <i class="bi bi-eye text-muted small" title="Mode baca"></i>
+                <% } %>
+              </td>
+              <td>
+                <span class="d-flex align-items-center gap-2" style="cursor: pointer;" onclick="window.location.href='/files?folder=<%= folder.id %>'">
+                  <i class="bi <%= folder.type === 'shared' ? 'bi-folder-symlink-fill text-warning' : 'bi-folder-fill text-primary' %> fs-4"></i>
+                  <span class="text-truncate fw-medium text-primary text-decoration-underline-hover" style="max-width: 250px;"><%= folder.name %></span>
+                  <% if (activeWorkspace.type === 'family') { %>
+                    <span class="badge rounded-pill <%= folder.type === 'shared' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-muted border' %>">
+                      <%= folder.type === 'shared' ? 'Shared' : 'Private' %>
+                    </span>
+                  <% } %>
+                </span>
+              </td>
+              <td class="text-muted">-</td>
+              <td>Folder</td>
+              <td class="small text-muted">-</td>
+              <td class="text-end">
+                <button class="btn btn-outline-secondary btn-sm rounded-circle" type="button" onclick="openItemActions(<%= folder.id %>, '<%= folder.name.replace(/'/g, "\\'") %>', true, '', '<%= folder.type %>', <%= folder.canModify ? 'true' : 'false' %>)">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+          
+          <!-- Files Rows -->
+          <% files.forEach(file => { %>
+            <tr>
+              <td>
+                <% if (file.canModify) { %>
+                  <input class="form-check-input file-checkbox" type="checkbox" value="<%= file.id %>" data-type="file" onchange="updateBulkActions()">
+                <% } else { %>
+                  <i class="bi bi-eye text-muted small" title="Mode baca"></i>
+                <% } %>
+              </td>
+              <td>
+                <span class="d-flex align-items-center gap-2" style="cursor: pointer;" onclick="previewFile(<%= file.id %>, '<%= file.original_name.replace(/'/g, "\\'") %>', '<%= file.mime_type %>')">
+                  <i class="bi <%= file.iconClass %> text-primary fs-4"></i>
+                  <span class="text-truncate fw-medium text-primary text-decoration-underline-hover" style="max-width: 250px;"><%= file.original_name %></span>
+                  <% if (activeWorkspace.type === 'family') { %>
+                    <span class="badge rounded-pill <%= file.type === 'shared' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-muted border' %>">
+                      <%= file.type === 'shared' ? 'Shared' : 'Private' %>
+                    </span>
+                  <% } %>
+                </span>
+              </td>
+              <td><%= file.sizeStr %></td>
+              <td>
+                <span class="badge bg-light text-dark border"><%= file.mime_type.split('/')[1] || 'Unknown' %></span>
+              </td>
+              <td class="small text-muted"><%= file.uploadedAt %></td>
+              <td class="text-end">
+                <button class="btn btn-outline-secondary btn-sm rounded-circle" type="button" onclick="openItemActions(<%= file.id %>, '<%= file.original_name.replace(/'/g, "\\'") %>', false, '<%= file.mime_type %>', '<%= file.type %>', <%= file.canModify ? 'true' : 'false' %>)">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <% if (folders.length === 0 && files.length === 0) { %>
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-cloud-slash fs-1 text-primary-subtle d-block mb-2"></i>
+      <h5>Workspace Kosong</h5>
+      <p class="small">Belum ada folder atau file di sini. Gunakan tombol Upload File atau Upload Folder untuk memulai.</p>
+    </div>
+  <% } %>
+</div>
+
+<!-- Access Type Modal -->
+<div class="modal fade" id="accessModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/files/access" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" id="access-item-id" name="id">
+        <input type="hidden" id="access-is-folder" name="isFolder">
+
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Jenis Akses</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-3" id="access-item-title"></p>
+          <div class="mb-3">
+            <label for="access-type-select" class="form-label fw-semibold">Pilih Akses</label>
+            <select class="form-select" id="access-type-select" name="type">
+              <option value="private">Private (Hanya pemilik item)</option>
+              <option value="shared">Shared (Seluruh anggota workspace)</option>
+            </select>
+          </div>
+          <div class="alert alert-info small mb-0 d-none" id="access-folder-note">
+            Perubahan akses folder akan diterapkan ke seluruh subfolder dan file di dalamnya.
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== MODALS ========================================== -->
+
+<!-- Create Folder Modal -->
+<div class="modal fade" id="createFolderModal" tabindex="-1" aria-labelledby="createFolderModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/files/create-folder" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="parent_id" value="<%= currentFolderId || '' %>">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="createFolderModalLabel">Buat Folder Baru</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="folder_name" class="form-label fw-semibold">Nama Folder</label>
+            <input type="text" class="form-control" id="folder_name" name="name" required placeholder="Masukkan nama folder">
+          </div>
+          
+          <% if (activeWorkspace.type === 'family' && canManageSharedAccess) { %>
+            <div class="mb-3">
+              <label for="folder_type" class="form-label fw-semibold">Jenis Akses</label>
+              <select class="form-select" id="folder_type" name="type">
+                <option value="private">Private (Hanya Anda)</option>
+                <option value="shared">Shared (Seluruh Anggota Workspace)</option>
+              </select>
+            </div>
+          <% } %>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Buat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="modal fade" id="renameModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/files/rename" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" id="rename-item-id" name="id">
+        <input type="hidden" id="rename-is-folder" name="isFolder">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Ubah Nama</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="rename-name-input" class="form-label fw-semibold">Nama Baru</label>
+            <input type="text" class="form-control" id="rename-name-input" name="name" required>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Ubah</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Share Link Generator Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form id="share-link-form" onsubmit="generateShareLink(event)">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" id="share-file-id" name="fileId">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Bagikan File</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-3" id="share-file-title"></p>
+          
+          <div class="mb-3">
+            <label for="share-access" class="form-label fw-semibold">Akses Link</label>
+            <select class="form-select" id="share-access" name="accessType" onchange="toggleSharePasswordInput()">
+              <option value="public">Publik (Siapa saja yang memiliki link)</option>
+              <option value="password">Password (Memerlukan password untuk melihat)</option>
+            </select>
+          </div>
+
+          <div class="mb-3 d-none" id="share-password-container">
+            <label for="share-password" class="form-label fw-semibold">Password Akses</label>
+            <input type="password" class="form-control" id="share-password" name="password" placeholder="Masukkan password link">
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="share-expiry" class="form-label fw-semibold">Kadaluarsa (Hari)</label>
+              <input type="number" class="form-control" id="share-expiry" name="expiresInDays" min="1" placeholder="Selamanya">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="share-limit" class="form-label fw-semibold">Limit Download</label>
+              <input type="number" class="form-control" id="share-limit" name="downloadLimit" min="1" placeholder="Tanpa batas">
+            </div>
+          </div>
+
+          <!-- Generated Link Display Section -->
+          <div class="d-none mt-3 p-3 bg-light rounded-3" id="share-result-container">
+            <label class="form-label small fw-bold text-success"><i class="bi bi-check-circle-fill"></i> Link Berhasil Dibuat!</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="generated-share-url" readonly>
+              <button class="btn btn-outline-primary" type="button" onclick="copyShareUrl()"><i class="bi bi-copy"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Tutup</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4" id="btn-generate-share">Buat Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Move Item Modal -->
+<div class="modal fade" id="moveModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/files/move" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" id="move-item-id" name="id">
+        <input type="hidden" id="move-is-folder" name="isFolder">
+        <input type="hidden" id="move-action-type" name="actionType" value="move">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Pindahkan / Salin Item</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="move-dest-folder" class="form-label fw-semibold">Pilih Folder Tujuan</label>
+            <select class="form-select" id="move-dest-folder" name="destinationFolderId">
+              <option value="">[Root Directory]</option>
+              <% allFolders.forEach(fol => { %>
+                <option value="<%= fol.id %>"><%= fol.name %> <%= fol.parent_name ? '(Sub dari ' + fol.parent_name + ')' : '' %></option>
+              <% }) %>
+            </select>
+          </div>
+          
+          <div class="d-flex gap-3 mt-3">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="operation" id="op-move" value="move" checked onchange="document.getElementById('move-action-type').value = 'move'">
+              <label class="form-check-label fw-medium" for="op-move">Pindahkan</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="operation" id="op-copy" value="copy" onchange="document.getElementById('move-action-type').value = 'copy'">
+              <label class="form-check-label fw-medium" for="op-copy">Salin (Copy)</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Lakukan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Item Actions Modal -->
+<div class="modal fade" id="itemActionsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold text-truncate" id="actions-modal-title">Nama Item</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="d-grid gap-2" id="actions-container">
+          <!-- Action buttons injected dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- File Preview Modal -->
+<div class="modal fade" id="filePreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow" style="overflow: hidden;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold text-truncate" id="preview-modal-title">Nama File</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center p-0 bg-dark-subtle d-flex justify-content-center align-items-center" style="min-height: 350px;">
+        <div id="preview-content-container" class="w-100 p-3">
+          <!-- Preview element (img, iframe, video, audio) injected dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Bulk Actions Bar -->
+<div id="bulk-actions-bar" class="card shadow-lg border-0 d-none bg-dark text-white py-2 px-4" 
+     style="position: fixed; bottom: 30px; left: 50%; transform: translate(-50%, 0); z-index: 1050; border-radius: 50px;">
+  <div class="d-flex align-items-center gap-3">
+    <span class="small fw-semibold text-white-50"><span id="bulk-select-count">0</span> item terpilih</span>
+    <div class="vr bg-white-50 my-1"></div>
+    <button class="btn btn-danger btn-sm rounded-pill px-3" onclick="executeBulkDelete()">
+      <i class="bi bi-trash me-1"></i> Hapus Terpilih
+    </button>
+  </div>
+</div>
+
+<script>
+  const currentFolderId = '<%= currentFolderId || "" %>';
+  window.isFamilyWorkspace = <%= activeWorkspace.type === 'family' ? 'true' : 'false' %>;
+  window.canManageSharedAccess = <%= canManageSharedAccess ? 'true' : 'false' %>;
+</script>
+<script src="/js/fileManager.js"></script>

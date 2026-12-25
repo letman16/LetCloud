@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bagikan File - LetCloud</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100" style="background: linear-gradient(135deg, #f4f7f6 0%, #e8edf2 100%);">
+
+  <div class="container py-5 text-center" style="max-width: 500px;">
+    <div class="mb-4">
+      <div class="fs-1 text-primary mb-2"><i class="bi bi-cloud-sun-fill"></i></div>
+      <h3 class="fw-bold text-dark mb-0">LetCloud Storage</h3>
+      <p class="text-muted small">Layanan Cloud Storage Cepat & Aman</p>
+    </div>
+
+    <div class="card glass-card p-4 shadow-lg border-0 text-start">
+      <!-- Error Message -->
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="text-center py-4">
+          <i class="bi bi-exclamation-triangle fs-1 text-danger d-block mb-3"></i>
+          <h5 class="fw-bold text-dark">Link Tidak Valid atau Kadaluarsa</h5>
+          <p class="text-muted small"><%= error %></p>
+          <a href="/" class="btn btn-primary rounded-pill btn-sm px-4 mt-3">Halaman Utama</a>
+        </div>
+      <% } else if (requirePassword) { %>
+        <!-- Password Form -->
+        <h5 class="fw-bold mb-3"><i class="bi bi-lock-fill text-warning"></i> File Dilindungi Password</h5>
+        <p class="text-muted small">Link berbagi ini membutuhkan password untuk dapat diakses.</p>
+        
+        <form action="/shares/verify-password/<%= token %>" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-4">
+            <label for="password" class="form-label fw-semibold">Masukkan Password</label>
+            <input type="password" class="form-control" id="password" name="password" required placeholder="Password Link">
+          </div>
+          <button type="submit" class="btn btn-primary w-100 rounded-pill py-2">Verifikasi & Buka File</button>
+        </form>
+      <% } else { %>
+        <!-- File Info & Download Trigger -->
+        <div class="text-center py-3">
+          <div class="mb-3 text-primary"><i class="bi <%= iconClass %>" style="font-size: 4.5rem;"></i></div>
+          <h5 class="fw-bold text-truncate text-dark mb-1" title="<%= file.original_name %>"><%= file.original_name %></h5>
+          <p class="text-muted small mb-4">Ukuran File: <%= sizeStr %></p>
+
+          <!-- Form wrapper to allow download limits check and increment count -->
+          <form action="/shares/download/<%= token %>" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm">
+              <i class="bi bi-download me-2"></i> Download File
+            </button>
+          </form>
+
+          <% const previewable = file.mime_type.startsWith('image/') || file.mime_type === 'application/pdf' || file.mime_type.startsWith('video/') || file.mime_type.startsWith('audio/') || file.mime_type.startsWith('text/'); %>
+          <% if (previewable) { %>
+            <button type="button" class="btn btn-outline-primary w-100 rounded-pill py-2 mt-2 fw-semibold" onclick="toggleInlinePreview('<%= token %>', '<%= file.mime_type %>')">
+              <i class="bi bi-eye me-2"></i> Lihat Pratinjau
+            </button>
+            
+            <div id="inline-preview-container" class="mt-4 d-none p-3 bg-dark-subtle rounded-3 border">
+              <!-- Inline preview loaded dynamically -->
+            </div>
+          <% } %>
+
+          <div class="mt-4 p-2 bg-light rounded-3 text-muted small" style="font-size: 0.8rem;">
+            Diupload oleh pemilik workspace pada <%= uploadedAt %>.
+            <% if (file.download_limit) { %>
+              <div class="mt-1">Limit Download: <strong><%= file.download_count %>/<%= file.download_limit %> kali</strong></div>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <p class="text-muted small mt-4">&copy; 2026 LetCloud Indonesia.</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function toggleInlinePreview(token, mimeType) {
+      const container = document.getElementById('inline-preview-container');
+      if (!container.classList.contains('d-none')) {
+        container.classList.add('d-none');
+        container.innerHTML = '';
+        return;
+      }
+      
+      container.classList.remove('d-none');
+      container.innerHTML = '<div class="spinner-border text-primary my-4" role="status"><span class="visually-hidden">Loading...</span></div>';
+      
+      const previewUrl = `/shares/preview/${token}`;
+      
+      setTimeout(() => {
+        container.innerHTML = '';
+        
+        if (mimeType.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.src = previewUrl;
+          img.className = 'img-fluid rounded shadow-sm';
+          img.style.maxHeight = '50vh';
+          container.appendChild(img);
+        }
+        else if (mimeType === 'application/pdf') {
+          const iframe = document.createElement('iframe');
+          iframe.src = previewUrl;
+          iframe.style.width = '100%';
+          iframe.style.height = '50vh';
+          iframe.style.border = 'none';
+          container.appendChild(iframe);
+        }
+        else if (mimeType.startsWith('video/')) {
+          const video = document.createElement('video');
+          video.src = previewUrl;
+          video.controls = true;
+          video.className = 'w-100 rounded shadow-sm';
+          container.appendChild(video);
+        }
+        else if (mimeType.startsWith('audio/')) {
+          const audio = document.createElement('audio');
+          audio.src = previewUrl;
+          audio.controls = true;
+          audio.className = 'w-100 my-3';
+          container.appendChild(audio);
+        }
+        else if (mimeType.startsWith('text/')) {
+          fetch(previewUrl)
+            .then(res => res.text())
+            .then(text => {
+              const pre = document.createElement('pre');
+              pre.className = 'text-start bg-light p-3 rounded border text-wrap mb-0 text-dark small';
+              pre.style.maxHeight = '40vh';
+              pre.style.overflowY = 'auto';
+              pre.textContent = text;
+              container.appendChild(pre);
+            })
+            .catch(err => {
+              container.innerHTML = '<div class="text-danger py-2 small">Gagal memuat pratinjau teks.</div>';
+            });
+        }
+      }, 300);
+    }
+  </script>
+</body>
+</html>

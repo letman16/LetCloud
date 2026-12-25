@@ -1,0 +1,341 @@
+<div class="row g-4">
+  <!-- Current Workspace Details -->
+  <div class="col-12 col-lg-4">
+    <div class="card glass-card border-0 p-4 mb-4">
+      <h5 class="fw-bold mb-3 text-dark">Informasi Workspace</h5>
+      
+      <div class="mb-3">
+        <label class="small text-muted d-block">Nama Workspace</label>
+        <span class="fw-bold"><%= activeWorkspace.name %></span>
+      </div>
+
+      <div class="mb-3">
+        <label class="small text-muted d-block">Tipe</label>
+        <span class="badge bg-primary"><%= activeWorkspace.type === 'family' ? 'Family Workspace' : 'Personal Workspace' %></span>
+      </div>
+
+      <div class="mb-3">
+        <label class="small text-muted d-block">Paket Aktif</label>
+        <span class="badge bg-success"><%= activeWorkspace.planName %></span>
+      </div>
+
+      <div class="mb-3">
+        <label class="small text-muted d-block">Kapasitas Maksimal</label>
+        <span class="fw-semibold"><%= storageInfo.capacityStr %></span>
+      </div>
+
+      <div class="mb-1 d-flex justify-content-between text-muted small">
+        <span>Terpakai</span>
+        <span><%= storageInfo.percentage %>%</span>
+      </div>
+      <div class="storage-bar-container mb-3" style="height: 6px;">
+        <div class="storage-bar-used" style="width: <%= storageInfo.percentage %>%"></div>
+      </div>
+      
+      <div class="small text-muted">
+        <%= storageInfo.usedStr %> dari <%= storageInfo.capacityStr %> digunakan.
+      </div>
+    </div>
+
+    <!-- Family Member Management Section (Only visible for Family Workspaces) -->
+    <% if (activeWorkspace.type === 'family') { %>
+      <div class="card border-0 bg-white rounded-4 shadow-sm p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-dark">Anggota Keluarga</h5>
+          <% if (isOwner) { %>
+            <button class="btn btn-outline-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#inviteMemberModal">
+              <i class="bi bi-person-plus-fill"></i> Undang
+            </button>
+          <% } %>
+        </div>
+        
+        <div class="list-group list-group-flush">
+          <!-- Workspace Owner -->
+          <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold"><%= ownerInfo.full_name %></div>
+              <div class="text-muted small"><%= ownerInfo.email %></div>
+            </div>
+            <span class="badge bg-info-subtle text-info">Owner</span>
+          </div>
+
+          <!-- Other Members -->
+          <% members.forEach(member => { %>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold"><%= member.full_name %></div>
+                <div class="text-muted small"><%= member.email %></div>
+              </div>
+              <div>
+                <% if (member.status === 'active') { %>
+                  <span class="badge bg-success-subtle text-success">Aktif</span>
+                <% } else { %>
+                  <span class="badge bg-warning-subtle text-warning">Pending</span>
+                <% } %>
+                
+                <% if (isOwner) { %>
+                  <button class="btn btn-outline-danger btn-xs border-0 ms-1" onclick="removeMember(<%= member.member_id %>)"><i class="bi bi-x-circle"></i></button>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+          
+          <% if (members.length === 0) { %>
+            <div class="text-muted small py-3 text-center">Belum ada anggota keluarga yang terdaftar.</div>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Pending Workspace Invitations Received -->
+    <% if (pendingInvitations.length > 0) { %>
+      <div class="card border-0 bg-warning-subtle border-warning p-4 rounded-4 mb-4">
+        <h5 class="fw-bold mb-2 text-warning-emphasis"><i class="bi bi-envelope-open-fill"></i> Undangan Keluarga</h5>
+        <p class="small text-warning-emphasis">Anda diundang untuk bergabung ke family workspace berikut. Bergabung akan membagikan kapasitas penyimpanan mereka dengan Anda.</p>
+        
+        <div class="list-group list-group-flush bg-transparent">
+          <% pendingInvitations.forEach(inv => { %>
+            <div class="list-group-item px-0 py-2 bg-transparent border-warning-subtle d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold small text-dark"><%= inv.workspace_name %></div>
+                <div class="text-muted small" style="font-size: 0.8rem;">Diundang oleh: <%= inv.owner_name %></div>
+              </div>
+              <div class="d-flex gap-1">
+                <button class="btn btn-success btn-sm rounded-pill py-1" onclick="respondInvitation(<%= inv.invite_id %>, 'accept')">Terima</button>
+                <button class="btn btn-danger btn-sm rounded-pill py-1" onclick="respondInvitation(<%= inv.invite_id %>, 'decline')">Tolak</button>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Subscription Tier Plans Catalog -->
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 bg-white rounded-4 shadow-sm p-4">
+      <h4 class="fw-bold mb-1 text-dark">Pilih Paket Langganan</h4>
+      <p class="text-muted small mb-4">Upgrade kapasitas penyimpanan untuk menyimpan lebih banyak file dan berkolaborasi bersama keluarga.</p>
+      
+      <div class="row g-4">
+        <% plans.forEach(plan => { %>
+          <div class="col-md-6 col-xl-4">
+            <div class="card h-100 border p-3 rounded-4 transition-all <%= plan.slug === activeWorkspace.planSlug ? 'border-primary border-2 bg-light-subtle' : '' %>">
+              <% if (plan.slug === activeWorkspace.planSlug) { %>
+                <div class="badge bg-primary align-self-start mb-2">Paket Aktif</div>
+              <% } %>
+              
+              <h5 class="fw-bold text-dark mb-1"><%= plan.name %></h5>
+              <h4 class="fw-bold text-primary mb-3">
+                <%= plan.price == 0 ? 'Gratis' : 'Rp ' + Number(plan.price).toLocaleString('id-ID') %>
+                <span class="fs-6 text-muted fw-normal">/ bln</span>
+              </h4>
+              
+              <!-- Features -->
+              <ul class="list-unstyled small mb-4 flex-grow-1">
+                <% const featuresList = typeof plan.features === 'string' ? JSON.parse(plan.features) : (plan.features || []); %>
+                <% featuresList.forEach(feat => { %>
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><%= feat %></li>
+                <% }) %>
+              </ul>
+              
+              <% if (plan.slug === activeWorkspace.planSlug) { %>
+                <button class="btn btn-secondary w-100 rounded-pill py-2" disabled>Sedang Digunakan</button>
+              <% } else if (Number(plan.price) < Number(activeWorkspace.planPrice)) { %>
+                <button class="btn btn-light w-100 rounded-pill py-2 text-muted" disabled>
+                  <i class="bi bi-lock-fill"></i> Downgrade Terkunci
+                </button>
+              <% } else { %>
+                <form action="/subscription/checkout" method="POST" id="checkout-form-<%= plan.id %>">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="planId" value="<%= plan.id %>">
+                  <button type="button" class="btn btn-outline-primary w-100 rounded-pill py-2" onclick="confirmCheckout(<%= plan.id %>, '<%= plan.name %>', '<%= Math.round(plan.storage_capacity / 1024 / 1024 / 1024) %> GB', '<%= plan.price %>')">
+                    <%= plan.price == 0 ? 'Gunakan Gratis' : 'Pilih Paket' %>
+                  </button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="card border-0 bg-white rounded-4 shadow-sm p-4 mt-4">
+      <h5 class="fw-bold mb-1 text-dark"><i class="bi bi-wallet2 text-primary"></i> Riwayat Transaksi Langganan</h5>
+      <p class="text-muted small mb-3">Berikut adalah daftar riwayat transaksi pembayaran langganan Anda.</p>
+      
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light text-muted">
+            <tr>
+              <th class="ps-3">No. Transaksi</th>
+              <th>Paket</th>
+              <th>Jumlah</th>
+              <th>Metode</th>
+              <th>Status</th>
+              <th>Tanggal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (typeof transactions !== 'undefined' && transactions && transactions.length > 0) { %>
+              <% transactions.forEach(tx => { %>
+                <tr>
+                  <td class="ps-3 fw-semibold"><code><%= tx.transaction_no %></code></td>
+                  <td><span class="badge bg-secondary"><%= tx.plan_name %></span></td>
+                  <td class="fw-bold text-dark">Rp <%= Number(tx.amount).toLocaleString('id-ID') %></td>
+                  <td><%= tx.payment_method || '-' %></td>
+                  <td>
+                    <% if (tx.status === 'success') { %>
+                      <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">Success</span>
+                    <% } else if (tx.status === 'pending') { %>
+                      <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-1">Pending</span>
+                      <a href="/subscription/pay/<%= tx.transaction_no %>" class="btn btn-primary btn-xs py-0 px-2 ms-2 rounded-pill fw-semibold" style="font-size: 0.75rem;">
+                        <i class="bi bi-wallet2 text-white me-1"></i> Bayar
+                      </a>
+                    <% } else { %>
+                      <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1"><%= tx.status.toUpperCase() %></span>
+                    <% } %>
+                  </td>
+                  <td class="text-muted small"><%= new Date(tx.created_at).toLocaleString('id-ID') %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">Belum ada riwayat transaksi.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================== MODALS ========================================== -->
+
+<!-- Invite Member Modal -->
+<div class="modal fade" id="inviteMemberModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/subscription/invite-member" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Undang Anggota Keluarga</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-3">Masukkan email anggota keluarga yang ingin Anda undang. Anggota tersebut harus terdaftar di LetCloud.</p>
+          <div class="mb-3">
+            <label for="invite-email" class="form-label fw-semibold">Alamat Email</label>
+            <input type="email" class="form-control" id="invite-email" name="email" required placeholder="keluarga@email.com">
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Kirim Undangan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function removeMember(memberId) {
+    Swal.fire({
+      title: 'Hapus Anggota?',
+      text: "Anggota tidak akan memiliki akses ke folder bersama di workspace ini lagi.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ea4335',
+      cancelButtonColor: '#aaa',
+      confirmButtonText: 'Ya, Hapus',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/subscription/remove-member';
+        
+        const inputId = document.createElement('input');
+        inputId.type = 'hidden';
+        inputId.name = 'memberId';
+        inputId.value = memberId;
+        
+        const inputCsrf = document.createElement('input');
+        inputCsrf.type = 'hidden';
+        inputCsrf.name = '_csrf';
+        inputCsrf.value = document.querySelector('input[name="_csrf"]').value;
+        
+        form.appendChild(inputId);
+        form.appendChild(inputCsrf);
+        document.body.appendChild(form);
+        form.submit();
+      }
+    });
+  }
+
+  function respondInvitation(inviteId, action) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/subscription/respond-invitation';
+    
+    const inputId = document.createElement('input');
+    inputId.type = 'hidden';
+    inputId.name = 'inviteId';
+    inputId.value = inviteId;
+    
+    const inputAction = document.createElement('input');
+    inputAction.type = 'hidden';
+    inputAction.name = 'action';
+    inputAction.value = action;
+    
+    const inputCsrf = document.createElement('input');
+    inputCsrf.type = 'hidden';
+    inputCsrf.name = '_csrf';
+    inputCsrf.value = document.querySelector('input[name="_csrf"]').value;
+    
+    form.appendChild(inputId);
+    form.appendChild(inputAction);
+    form.appendChild(inputCsrf);
+    document.body.appendChild(form);
+    form.submit();
+  }
+
+  function confirmCheckout(planId, name, storage, priceStr) {
+    const priceNum = parseFloat(priceStr);
+    const formattedPrice = priceNum === 0 ? 'Gratis' : 'Rp ' + priceNum.toLocaleString('id-ID') + ' / bulan';
+    
+    Swal.fire({
+      title: 'Konfirmasi Langganan',
+      html: `
+        <div class="text-start">
+          <p class="mb-2">Anda memilih paket: <strong>${name}</strong></p>
+          <p class="mb-2">Kapasitas Penyimpanan: <strong>${storage}</strong></p>
+          <p class="mb-0">Harga: <strong class="text-success">${formattedPrice}</strong></p>
+        </div>
+      `,
+      icon: 'info',
+      showCancelButton: true,
+      confirmButtonColor: '#0b57d0',
+      cancelButtonColor: '#aaa',
+      confirmButtonText: 'Lanjutkan ke Pembayaran',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        document.getElementById(`checkout-form-${planId}`).submit();
+      }
+    });
+  }
+
+  // Auto-trigger checkout confirmation if redirecting with planId
+  <% if (typeof checkoutPlanId !== 'undefined' && checkoutPlanId) { %>
+    window.addEventListener('DOMContentLoaded', () => {
+      const btn = document.querySelector(`button[onclick*="confirmCheckout(<%= checkoutPlanId %>"]`);
+      if (btn) {
+        btn.click();
+      }
+    });
+  <% } %>
+</script>

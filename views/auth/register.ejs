@@ -1,0 +1,47 @@
+<h3 class="fw-bold mb-3 text-center">Daftar Akun Baru</h3>
+<p class="text-center text-muted small mb-4">Mulai simpan file Anda di server cloud lokal yang super cepat.</p>
+
+<form action="/auth/register" method="POST">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  
+  <div class="mb-3">
+    <label for="fullName" class="form-label fw-semibold">Nama Lengkap</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-person"></i></span>
+      <input type="text" class="form-control" id="fullName" name="fullName" required placeholder="Nama Lengkap Anda">
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label for="email" class="form-label fw-semibold">Alamat Email</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+      <input type="email" class="form-control" id="email" name="email" required placeholder="nama@email.com">
+    </div>
+  </div>
+  
+  <div class="mb-3">
+    <label for="password" class="form-label fw-semibold">Password</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-lock"></i></span>
+      <input type="password" class="form-control" id="password" name="password" required placeholder="Minimal 6 karakter" minlength="6">
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <label for="confirmPassword" class="form-label fw-semibold">Konfirmasi Password</label>
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+      <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required placeholder="Ulangi password Anda" minlength="6">
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-pill">
+    Daftar Akun <i class="bi bi-person-plus ms-1"></i>
+  </button>
+</form>
+
+<div class="text-center mt-4">
+  <span class="text-muted small">Sudah punya akun?</span>
+  <a href="/auth/login" class="text-decoration-none small fw-semibold text-primary ms-1">Masuk Sekarang</a>
+</div>

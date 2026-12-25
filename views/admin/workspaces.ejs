@@ -1,0 +1,80 @@
+<div class="card border-0 shadow-sm p-4 bg-white rounded-4">
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap text-success"></i> Kelola Workspace LetCloud</h5>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle table-hover">
+      <thead>
+        <tr class="text-muted small border-bottom">
+          <th>Nama Workspace</th>
+          <th>Tipe</th>
+          <th>Owner (Pemilik)</th>
+          <th>Paket</th>
+          <th>Kapasitas Terpakai</th>
+          <th>Status</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% workspacesList.forEach(ws => { %>
+          <tr>
+            <td>
+              <strong><%= ws.name %></strong>
+              <% if (ws.familyInfo) { %>
+                <div class="mt-1">
+                  <span class="badge bg-warning text-dark" style="font-size: 0.75rem;">
+                    <i class="bi bi-people-fill me-1"></i> Member: <%= ws.familyInfo.workspaceName %>
+                  </span>
+                </div>
+              <% } %>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">
+                <%= ws.type === 'family' ? 'Keluarga' : 'Personal' %>
+              </span>
+            </td>
+            <td><%= ws.owner_email %></td>
+            <td>
+              <form action="/admin/workspaces/update-plan" method="POST" class="d-inline-block">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="workspaceId" value="<%= ws.id %>">
+                <select name="planId" class="form-select form-select-sm" onchange="this.form.submit()">
+                  <% allPlans.forEach(p => { %>
+                    <option value="<%= p.id %>" <%= ws.plan_id === p.id ? 'selected' : '' %>><%= p.name %></option>
+                  <% }) %>
+                </select>
+              </form>
+            </td>
+            <td>
+              <div class="small fw-semibold"><%= ws.usedStr %> / <%= ws.capacityStr %></div>
+              <div class="progress mt-1" style="height: 4px; max-width: 150px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: <%= ws.percentage %>%"></div>
+              </div>
+            </td>
+            <td>
+              <% if (ws.status === 'active') { %>
+                <span class="badge bg-success">Active</span>
+              <% } else if (ws.status === 'suspended') { %>
+                <span class="badge bg-danger">Suspended</span>
+              <% } else { %>
+                <span class="badge bg-secondary"><%= ws.status %></span>
+              <% } %>
+            </td>
+            <td class="text-end">
+              <form action="/admin/workspaces/update-status" method="POST" class="d-inline-block">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="workspaceId" value="<%= ws.id %>">
+                <% if (ws.status === 'active') { %>
+                  <button type="submit" name="status" value="suspended" class="btn btn-outline-danger btn-xs py-1 rounded-pill">Suspend</button>
+                <% } else { %>
+                  <button type="submit" name="status" value="active" class="btn btn-outline-success btn-xs py-1 rounded-pill">Aktifkan</button>
+                <% } %>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

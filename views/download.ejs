@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/manifest.json">
+  <title>Download LetCloud — Aplikasi Cloud Storage Indonesia</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.1/dist/sweetalert2.min.css">
+  
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: linear-gradient(135deg, #f5f8ff 0%, #e8f0fe 100%);
+      color: #1f1f1f;
+      min-height: 100vh;
+    }
+    .pwa-logo-box {
+      width: 96px;
+      height: 96px;
+      background: #0b57d0;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(11, 87, 208, 0.2);
+      margin: 0 auto 24px;
+    }
+    .card-pwa {
+      border: none;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+      background: #ffffff;
+      transition: transform 0.3s ease;
+    }
+    .benefit-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e8f0fe;
+      color: #0b57d0;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+    .step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0b57d0;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-right: 12px;
+    }
+  </style>
+</head>
+<body class="py-5">
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center mb-5">
+        <!-- Logo -->
+        <div class="pwa-logo-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64">
+            <path d="M156 356h200c37.6 0 68-30.4 68-68 0-33.1-23.7-60.8-55.6-66.7C361.3 171.7 312.3 132 256 132c-63.4 0-116.5 49.3-122.8 111.4C98.4 250.7 76 276.1 76 308c0 37.6 30.4 68 68 68z" fill="#ffffff"/>
+          </svg>
+        </div>
+        
+        <div id="pwaStateInstalled" style="display: none;">
+          <h2 class="fw-bold text-dark mb-3">LetCloud PWA Aktif</h2>
+          <p class="text-muted fs-5 mb-4">Aplikasi LetCloud sudah terpasang dan berjalan secara standalone langsung di perangkat Anda.</p>
+          <a href="/dashboard" class="btn btn-primary btn-lg rounded-pill px-5 py-3 fw-semibold">
+            <i class="bi bi-grid-fill me-2"></i> Masuk ke Dashboard
+          </a>
+        </div>
+
+        <div id="pwaStateInstallable">
+          <h1 class="fw-extrabold text-dark display-5 mb-3">Instal Aplikasi LetCloud</h1>
+          <p class="text-muted fs-5 mb-4 px-md-5">Nikmati penyimpanan cloud storage sederhana yang lebih cepat, mulus, dan bebas lag langsung dari beranda HP Anda.</p>
+          
+          <button type="button" class="btn btn-primary btn-lg rounded-pill px-5 py-3 fw-semibold pwa-install-menu-btn shadow-sm mb-3">
+            <i class="bi bi-cloud-arrow-down-fill me-2"></i> Pasang LetCloud
+          </button>
+          
+          <div class="mt-2">
+            <a href="/dashboard" class="text-decoration-none text-muted small fw-medium">
+              Nanti saja, buka via browser <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guides & Benefits -->
+    <div class="row g-4 mt-4">
+      <!-- Android & Desktop Guide -->
+      <div class="col-md-6">
+        <div class="card card-pwa h-100 p-4">
+          <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-android2 text-success me-2"></i> Panduan untuk Android & Desktop (Chrome / Edge)</h5>
+          <div class="d-flex align-items-start mb-3">
+            <span class="step-badge">1</span>
+            <p class="mb-0 text-secondary">Ketuk tombol <strong>Pasang LetCloud</strong> di bagian atas halaman ini.</p>
+          </div>
+          <div class="d-flex align-items-start mb-3">
+            <span class="step-badge">2</span>
+            <p class="mb-0 text-secondary">Akan muncul konfirmasi browser, klik <strong>Install</strong> atau <strong>Tambahkan</strong>.</p>
+          </div>
+          <div class="d-flex align-items-start">
+            <span class="step-badge">3</span>
+            <p class="mb-0 text-secondary">Aplikasi LetCloud akan langsung muncul di beranda HP atau desktop Anda!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- iOS Guide -->
+      <div class="col-md-6">
+        <div class="card card-pwa h-100 p-4">
+          <h5 class="fw-bold mb-4 text-dark"><i class="bi bi-apple text-dark me-2"></i> Panduan untuk iPhone & iPad (Safari)</h5>
+          <div class="d-flex align-items-start mb-3">
+            <span class="step-badge">1</span>
+            <p class="mb-0 text-secondary">Buka browser <strong>Safari</strong> dan ketuk ikon <strong>Bagikan (Share)</strong> di menu bar bawah.</p>
+          </div>
+          <div class="d-flex align-items-start mb-3">
+            <span class="step-badge">2</span>
+            <p class="mb-0 text-secondary">Gulir ke bawah lalu ketuk opsi <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</p>
+          </div>
+          <div class="d-flex align-items-start">
+            <span class="step-badge">3</span>
+            <p class="mb-0 text-secondary">Ketuk <strong>Tambah</strong> di sudut kanan atas untuk memasang aplikasi.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why PWA section -->
+    <div class="text-center mt-5 pt-4">
+      <h3 class="fw-bold text-dark mb-5">Mengapa PWA?</h3>
+      <div class="row g-4 justify-content-center text-start">
+        <div class="col-md-3">
+          <div class="card card-pwa p-4 h-100">
+            <div class="benefit-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <h6 class="fw-bold text-dark">Performa Super Cepat</h6>
+            <p class="text-muted small mb-0">Memuat instan berkat teknologi Service Worker yang cerdas.</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card card-pwa p-4 h-100">
+            <div class="benefit-icon"><i class="bi bi-fullscreen"></i></div>
+            <h6 class="fw-bold text-dark">Tampilan Layar Penuh</h6>
+            <p class="text-muted small mb-0">Menyediakan antarmuka standalone bebas dari bar alamat browser.</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card card-pwa p-4 h-100">
+            <div class="benefit-icon"><i class="bi bi-cpu"></i></div>
+            <h6 class="fw-bold text-dark">Sangat Ringan</h6>
+            <p class="text-muted small mb-0">Ukurannya kurang dari 1 MB, tidak memakan memori penyimpanan HP.</p>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card card-pwa p-4 h-100">
+            <div class="benefit-icon"><i class="bi bi-arrow-repeat"></i></div>
+            <h6 class="fw-bold text-dark">Selalu Terbarui</h6>
+            <p class="text-muted small mb-0">Aplikasi auto-update setiap kali ada pembaruan di server.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.1/dist/sweetalert2.all.min.js"></script>
+  <script src="/js/pwa-prompt.js"></script>
+  
+  <script>
+    // Handle display toggling based on standalone or installed status
+    document.addEventListener('DOMContentLoaded', () => {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      const isInstalled = localStorage.getItem('pwaInstalled') === 'true';
+      
+      if (isStandalone || isInstalled) {
+        document.getElementById('pwaStateInstalled').style.display = 'block';
+        document.getElementById('pwaStateInstallable').style.display = 'none';
+      } else {
+        document.getElementById('pwaStateInstalled').style.display = 'none';
+        document.getElementById('pwaStateInstallable').style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

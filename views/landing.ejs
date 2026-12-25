@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <meta name="description" content="Simpan foto, video, dokumen, dan file penting dalam penyimpanan cloud sederhana untuk pribadi dan keluarga.">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="LetCloud — Penyimpanan Cloud Pribadi dan Keluarga">
+  <meta property="og:description" content="Simpan foto, video, dokumen, dan file penting dalam penyimpanan cloud sederhana untuk pribadi dan keluarga.">
+  <meta property="og:type" content="website">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5 & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  
+  <!-- SweetAlert2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.1/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.1/dist/sweetalert2.all.min.js"></script>
+
+  <style>
+    :root {
+      --lc-primary: #0b57d0;
+      --lc-primary-hover: #084bb8;
+      --lc-bg-gradient: linear-gradient(180deg, #f3f6fc 0%, #ffffff 100%);
+      --lc-text-dark: #1f1f1f;
+      --lc-text-muted: #5f6368;
+      --lc-border: #e0e0e0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      color: var(--lc-text-dark);
+      background-color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--lc-border);
+      transition: all 0.3s ease;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      color: var(--lc-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .navbar-brand i {
+      font-size: 1.5rem;
+    }
+
+    .nav-link {
+      font-weight: 500;
+      color: var(--lc-text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--lc-primary);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      background: var(--lc-bg-gradient);
+      padding: 120px 0 80px 0;
+    }
+
+    .hero-title {
+      font-weight: 800;
+      font-size: 3rem;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-desc {
+      color: var(--lc-text-muted);
+      font-size: 1.15rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Mockup Dashboard */
+    .mockup-card {
+      background: #ffffff;
+      border: 1px solid var(--lc-border);
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      max-width: 550px;
+      margin: 0 auto;
+    }
+
+    .mockup-header {
+      background: #f8f9fa;
+      border-bottom: 1px solid var(--lc-border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mockup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .mockup-body {
+      padding: 20px;
+    }
+
+    /* Features Section */
+    .section-title {
+      font-weight: 700;
+      font-size: 2.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle {
+      color: var(--lc-text-muted);
+      max-width: 600px;
+      margin: 0 auto 3rem auto;
+    }
+
+    .feature-card {
+      border: 1px solid var(--lc-border);
+      border-radius: 16px;
+      padding: 24px;
+      height: 100%;
+      background-color: #ffffff;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      box-shadow: 0 10px 25px rgba(11, 87, 208, 0.06);
+      transform: translateY(-4px);
+      border-color: rgba(11, 87, 208, 0.2);
+    }
+
+    .feature-icon-wrapper {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: rgba(11, 87, 208, 0.08);
+      color: var(--lc-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Pricing Section */
+    .pricing-card {
+      border: 1px solid var(--lc-border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      background: #ffffff;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .pricing-card.popular {
+      border: 2px solid var(--lc-primary);
+      box-shadow: 0 15px 35px rgba(11, 87, 208, 0.08);
+    }
+
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--lc-primary);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 16px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    /* FAQ */
+    .accordion-item {
+      border: 1px solid var(--lc-border);
+      border-radius: 12px !important;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .accordion-button {
+      font-weight: 600;
+      color: var(--lc-text-dark);
+      background-color: #ffffff;
+    }
+
+    .accordion-button:not(.collapsed) {
+      color: var(--lc-primary);
+      background-color: rgba(11, 87, 208, 0.04);
+    }
+
+    /* Footer */
+    footer {
+      background-color: #f8f9fa;
+      border-top: 1px solid var(--lc-border);
+      padding: 60px 0 20px 0;
+    }
+
+    footer a {
+      color: var(--lc-text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    footer a:hover {
+      color: var(--lc-primary);
+    }
+
+    .btn-xs {
+      padding: 2px 8px;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg fixed-top py-3">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="bi bi-cloud-sun-fill text-primary"></i>
+        <span>LetCloud</span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarMenu">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+          <li class="nav-item"><a class="nav-link" href="#fitur">Fitur</a></li>
+          <li class="nav-item"><a class="nav-link" href="#keluarga">Keluarga</a></li>
+          <li class="nav-item"><a class="nav-link" href="#paket">Paket</a></li>
+          <li class="nav-item"><a class="nav-link" href="#keamanan">Keamanan</a></li>
+          <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <% if (user) { %>
+            <a href="/dashboard" class="btn btn-primary rounded-pill px-4 py-2">
+              <i class="bi bi-speedometer2 me-1"></i> Buka Dashboard
+            </a>
+          <% } else { %>
+            <a href="/auth/login" class="btn btn-light border rounded-pill px-3 py-2 fw-medium text-dark">Masuk</a>
+            <a href="/auth/register" class="btn btn-primary rounded-pill px-3 py-2">Daftar Gratis</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 text-center text-lg-start">
+          <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3 fw-semibold">Penyimpanan Cloud Indonesia</span>
+          <h1 class="hero-title"><%= title.split('—')[0] %></h1>
+          <p class="hero-desc">Penyimpanan cloud sederhana untuk pribadi dan keluarga. Upload, kelola, bagikan, dan akses file Anda kapan saja melalui browser.</p>
+          
+          <div class="d-flex flex-column flex-sm-row justify-content-center justify-content-lg-start gap-3 mb-4">
+            <% if (user) { %>
+              <a href="/dashboard" class="btn btn-primary btn-lg rounded-pill px-4 py-3 fw-bold">
+                <i class="bi bi-speedometer2 me-1"></i> Buka Dashboard
+              </a>
+            <% } else { %>
+              <a href="/auth/register" class="btn btn-primary btn-lg rounded-pill px-4 py-3 fw-bold">Mulai Sekarang</a>
+              <a href="#paket" class="btn btn-outline-secondary btn-lg rounded-pill px-4 py-3 fw-medium">Lihat Paket</a>
+            <% } %>
+          </div>
+          <p class="small text-muted mb-0"><i class="bi bi-gift text-primary me-1"></i> Daftar gratis dan dapatkan penyimpanan awal 5 GB.</p>
+        </div>
+        
+        <div class="col-lg-6">
+          <!-- HTML/CSS Mockup Dashboard LetCloud -->
+          <div class="mockup-card">
+            <div class="mockup-header">
+              <div class="mockup-dot bg-danger"></div>
+              <div class="mockup-dot bg-warning"></div>
+              <div class="mockup-dot bg-success"></div>
+              <span class="ms-2 text-muted small"><i class="bi bi-shield-check text-success me-1"></i> LetCloud Workspace Preview</span>
+            </div>
+            <div class="mockup-body">
+              <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
+                <div>
+                  <h6 class="fw-bold mb-0">Personal Workspace</h6>
+                  <span class="text-muted small">Aktif: Standard Plan</span>
+                </div>
+                <span class="badge bg-success-subtle text-success">Active</span>
+              </div>
+
+              <!-- Storage Info -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1 small fw-semibold">
+                  <span>Penyimpanan Digunakan</span>
+                  <span>12.4 GB / 100 GB</span>
+                </div>
+                <div class="progress" style="height: 8px; border-radius: 4px;">
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: 12.4%"></div>
+                </div>
+              </div>
+
+              <!-- Mockup Folders -->
+              <div class="row g-2 mb-4">
+                <div class="col-4">
+                  <div class="border rounded-3 p-2 text-center bg-light">
+                    <i class="bi bi-folder-fill text-warning fs-3"></i>
+                    <div class="small fw-semibold mt-1">Foto</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">124 File</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="border rounded-3 p-2 text-center bg-light">
+                    <i class="bi bi-folder-fill text-danger fs-3"></i>
+                    <div class="small fw-semibold mt-1">Video</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">42 File</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="border rounded-3 p-2 text-center bg-light">
+                    <i class="bi bi-folder-fill text-primary fs-3"></i>
+                    <div class="small fw-semibold mt-1">Dokumen</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">89 File</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Files -->
+              <div class="mb-0">
+                <h6 class="fw-bold small mb-2"><i class="bi bi-clock-history text-primary"></i> Upload Terbaru</h6>
+                <ul class="list-unstyled mb-0 small">
+                  <li class="d-flex align-items-center justify-content-between p-2 border-bottom">
+                    <span><i class="bi bi-file-earmark-image text-success me-2"></i> Foto_Keluarga_Jogja.jpg</span>
+                    <span class="text-muted">2.4 MB</span>
+                  </li>
+                  <li class="d-flex align-items-center justify-content-between p-2 border-bottom">
+                    <span><i class="bi bi-file-earmark-pdf text-danger me-2"></i> Laporan_Kerja_Juli.pdf</span>
+                    <span class="text-muted">1.2 MB</span>
+                  </li>
+                  <li class="d-flex align-items-center justify-content-between p-2">
+                    <span><i class="bi bi-file-earmark-play text-primary me-2"></i> Video_Ulang_Tahun.mp4</span>
+                    <span class="text-muted">45.0 MB</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MASALAH DAN SOLUSI -->
+  <section class="py-5 bg-light border-top border-bottom">
+    <div class="container py-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill"></i> Masalah Umum</span>
+          <h2 class="fw-bold mt-2 mb-4">Penyimpanan HP sering penuh?</h2>
+          <ul class="list-unstyled fs-5">
+            <li class="mb-3 d-flex align-items-start gap-2">
+              <i class="bi bi-x-circle text-danger mt-1"></i>
+              <span>Foto dan video terus bertambah tanpa batas</span>
+            </li>
+            <li class="mb-3 d-flex align-items-start gap-2">
+              <i class="bi bi-x-circle text-danger mt-1"></i>
+              <span>File tersebar di banyak perangkat berbeda</span>
+            </li>
+            <li class="mb-3 d-flex align-items-start gap-2">
+              <i class="bi bi-x-circle text-danger mt-1"></i>
+              <span>Sulit mencari dokumen lama karena berantakan</span>
+            </li>
+            <li class="mb-3 d-flex align-items-start gap-2">
+              <i class="bi bi-x-circle text-danger mt-1"></i>
+              <span>Penyimpanan bersama keluarga tidak teratur</span>
+            </li>
+            <li class="mb-3 d-flex align-items-start gap-2">
+              <i class="bi bi-x-circle text-danger mt-1"></i>
+              <span>File penting berisiko hilang saat perangkat rusak</span>
+            </li>
+          </ul>
+        </div>
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm p-5 bg-white rounded-4 border-start border-primary border-4">
+            <span class="text-primary fw-semibold"><i class="bi bi-lightbulb-fill"></i> Solusi LetCloud</span>
+            <h3 class="fw-bold mt-2 mb-3">Simpan file aman dalam satu tempat terpusat.</h3>
+            <p class="fs-5 text-muted leading-relaxed mb-4">
+              LetCloud dirancang khusus untuk mempermudah backup file Anda. Cukup upload file ke LetCloud, kelompokkan dalam folder, dan akses kembali melalui browser kapan saja saat dibutuhkan.
+            </p>
+            <div class="d-flex align-items-center gap-3">
+              <div class="bg-primary-subtle text-primary rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                <i class="bi bi-cloud-arrow-up fs-4"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-0">Mudah & Cepat</h6>
+                <span class="text-muted small">Cukup buka browser, tanpa perlu pasang aplikasi.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITUR UTAMA -->
+  <section class="py-5" id="fitur">
+    <div class="container py-4 text-center">
+      <span class="text-primary fw-semibold">Mengapa Memilih Kami</span>
+      <h2 class="section-title mt-2">Fitur Utama LetCloud</h2>
+      <p class="section-subtitle">Fitur penyimpanan lengkap yang dibuat sederhana dan mudah digunakan sehari-hari.</p>
+      
+      <div class="row g-4 text-start">
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-person"></i></div>
+            <h5 class="fw-bold">Penyimpanan Pribadi</h5>
+            <p class="text-muted small mb-0">Ruang khusus untuk menyimpan file milik Anda sendiri secara aman.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-people"></i></div>
+            <h5 class="fw-bold">Penyimpanan Keluarga</h5>
+            <p class="text-muted small mb-0">Buat ruang keluarga dan bagikan kapasitas penyimpanan dengan anggota.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-shield-lock"></i></div>
+            <h5 class="fw-bold">File Privat & Bersama</h5>
+            <p class="text-muted small mb-0">Simpan file pribadi atau letakkan dalam folder bersama keluarga.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-cloud-upload"></i></div>
+            <h5 class="fw-bold">Upload Mudah</h5>
+            <p class="text-muted small mb-0">Upload banyak file sekaligus secara instan melalui drag and drop.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-folder2"></i></div>
+            <h5 class="fw-bold">Kelola Folder</h5>
+            <p class="text-muted small mb-0">Buat folder, pindahkan, ubah nama, hapus, dan kelola secara teratur.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-link-45deg"></i></div>
+            <h5 class="fw-bold">Bagikan File</h5>
+            <p class="text-muted small mb-0">Buat link berbagi dengan mudah untuk mengirim file kepada orang lain.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-trash3"></i></div>
+            <h5 class="fw-bold">Recycle Bin</h5>
+            <p class="text-muted small mb-0">File yang tidak sengaja terhapus dapat dipulihkan kembali.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card">
+            <div class="feature-icon-wrapper"><i class="bi bi-browser-chrome"></i></div>
+            <h5 class="fw-bold">Akses via Browser</h5>
+            <p class="text-muted small mb-0">Gunakan langsung tanpa ribet memasang aplikasi tambahan di perangkat.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION KELUARGA -->
+  <section class="py-5 bg-light border-top border-bottom" id="keluarga">
+    <div class="container py-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm p-4 bg-white rounded-4">
+            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+              <h6 class="fw-bold mb-0 text-primary"><i class="bi bi-people-fill me-1"></i> Family Workspace - Keluarga Budi</h6>
+              <span class="badge bg-primary">Family Plan</span>
+            </div>
+            
+            <!-- Shared Storage -->
+            <div class="mb-4">
+              <div class="d-flex justify-content-between small fw-bold mb-1">
+                <span>Storage Bersama</span>
+                <span>320 GB / 500 GB Digunakan</span>
+              </div>
+              <div class="progress" style="height: 10px;">
+                <div class="progress-bar bg-success" style="width: 64%"></div>
+              </div>
+            </div>
+            
+            <!-- Members list -->
+            <div class="mb-3">
+              <h6 class="fw-bold small mb-2">Anggota Keluarga</h6>
+              <ul class="list-unstyled mb-0">
+                <li class="d-flex justify-content-between align-items-center p-2 border-bottom">
+                  <span class="fw-semibold"><i class="bi bi-person-fill text-primary me-2"></i> Budi</span>
+                  <span class="badge bg-primary-subtle text-primary">Workspace Owner</span>
+                </li>
+                <li class="d-flex justify-content-between align-items-center p-2 border-bottom">
+                  <span><i class="bi bi-person text-secondary me-2"></i> Siti</span>
+                  <span class="text-muted small">Member</span>
+                </li>
+                <li class="d-flex justify-content-between align-items-center p-2">
+                  <span><i class="bi bi-person text-secondary me-2"></i> Anak</span>
+                  <span class="text-muted small">Member</span>
+                </li>
+              </ul>
+            </div>
+            
+            <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i> Owner dapat memantau penggunaan storage masing-masing anggota secara real-time.</p>
+          </div>
+        </div>
+        
+        <div class="col-lg-6">
+          <span class="text-primary fw-semibold">Workspace Bersama</span>
+          <h2 class="fw-bold mt-2 mb-3">Satu paket untuk keluarga.</h2>
+          <p class="text-muted leading-relaxed mb-4">
+            Buat ruang penyimpanan keluarga, undang anggota, dan gunakan kapasitas paket secara bersama-sama untuk mempermudah pencadangan data serumah.
+          </p>
+          <ul class="list-unstyled mb-4">
+            <li class="mb-2 d-flex align-items-start gap-2"><i class="bi bi-check-circle-fill text-success mt-1"></i> <span>Setiap anggota memiliki area penyimpanan pribadi yang terpisah.</span></li>
+            <li class="mb-2 d-flex align-items-start gap-2"><i class="bi bi-check-circle-fill text-success mt-1"></i> <span>Tersedia folder khusus bersama untuk foto-foto keluarga.</span></li>
+            <li class="mb-2 d-flex align-items-start gap-2"><i class="bi bi-check-circle-fill text-success mt-1"></i> <span>Owner (Kepala Keluarga) dapat mengundang dan menghapus anggota.</span></li>
+            <li class="mb-2 d-flex align-items-start gap-2"><i class="bi bi-check-circle-fill text-success mt-1"></i> <span>File pribadi Anda tidak dapat dilihat oleh anggota lain secara otomatis.</span></li>
+          </ul>
+          <% if (user) { %>
+            <a href="/subscription" class="btn btn-primary rounded-pill px-4 py-3">Buat Ruang Keluarga</a>
+          <% } else { %>
+            <a href="/auth/register" class="btn btn-primary rounded-pill px-4 py-3">Mulai Buat Keluarga</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARA KERJA -->
+  <section class="py-5">
+    <div class="container py-4 text-center">
+      <span class="text-primary fw-semibold">Proses Cepat</span>
+      <h2 class="section-title mt-2">Cara Kerja LetCloud</h2>
+      <p class="section-subtitle">Hanya butuh 3 langkah mudah untuk mengamankan file Anda.</p>
+      
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card border-0 p-4 bg-light rounded-4 height-100">
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 48px; height: 48px; font-weight: 700;">1</div>
+            <h5 class="fw-bold">Daftar Akun</h5>
+            <p class="text-muted small mb-0">Buat akun LetCloud gratis dalam beberapa langkah sederhana.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 p-4 bg-light rounded-4 height-100">
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 48px; height: 48px; font-weight: 700;">2</div>
+            <h5 class="fw-bold">Pilih Personal atau Family</h5>
+            <p class="text-muted small mb-0">Gunakan sendiri secara personal atau buat ruang workspace untuk undang keluarga.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 p-4 bg-light rounded-4 height-100">
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 48px; height: 48px; font-weight: 700;">3</div>
+            <h5 class="fw-bold">Upload & Kelola File</h5>
+            <p class="text-muted small mb-0">Mulai menyimpan foto, video, dokumen, dan kelola dengan rapi di browser Anda.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAKET BERLANGGANAN -->
+  <section class="py-5 bg-light border-top border-bottom" id="paket">
+    <div class="container py-4 text-center">
+      <span class="text-primary fw-semibold">Pilih Sesuai Kebutuhan</span>
+      <h2 class="section-title mt-2">Paket Penyimpanan</h2>
+      <p class="section-subtitle">Dapatkan kapasitas penyimpanan yang sesuai untuk pribadi atau keluarga Anda.</p>
+      
+      <div class="row g-4 justify-content-center text-start">
+        <% if (typeof plans !== 'undefined' && plans && plans.length > 0) { %>
+          <% plans.forEach(plan => { %>
+            <% const isPopular = plan.slug === 'family'; %>
+            <div class="col-md-6 col-lg-3">
+              <div class="pricing-card h-100 d-flex flex-column <%= isPopular ? 'popular' : '' %>">
+                <% if (isPopular) { %>
+                  <div class="popular-badge">Paling Populer</div>
+                <% } %>
+                
+                <h4 class="fw-bold mb-1"><%= plan.name %></h4>
+                <div class="text-muted small mb-3">Penyimpanan <%= fileHelper.formatBytes(plan.storage_capacity, 0) %></div>
+                
+                <div class="mb-4">
+                  <span class="fs-2 fw-bold text-dark">
+                    <%= plan.price == 0 ? 'Gratis' : 'Rp ' + Number(plan.price).toLocaleString('id-ID') %>
+                  </span>
+                  <% if (plan.price > 0) { %>
+                    <span class="text-muted">/ bulan</span>
+                  <% } %>
+                </div>
+                
+                <ul class="list-unstyled small mb-4 flex-grow-1">
+                  <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Kapasitas <%= fileHelper.formatBytes(plan.storage_capacity, 0) %></li>
+                  <% if (plan.max_members > 1) { %>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Berbagi hingga <%= plan.max_members %> anggota</li>
+                  <% } else { %>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Penyimpanan Personal</li>
+                  <% } %>
+                  <% const featuresList = typeof plan.features === 'string' ? JSON.parse(plan.features) : (plan.features || []); %>
+                  <% featuresList.forEach(feat => { %>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> <%= feat %></li>
+                  <% }) %>
+                </ul>
+                
+                <% if (user) { %>
+                  <form action="/subscription/checkout" method="POST" id="landing-checkout-<%= plan.id %>">
+                    <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+                    <input type="hidden" name="planId" value="<%= plan.id %>">
+                    <a href="/subscription?checkoutPlanId=<%= plan.id %>" class="btn <%= isPopular ? 'btn-primary' : 'btn-outline-primary' %> w-100 rounded-pill py-2 text-center fw-bold">
+                      <%= plan.price == 0 ? 'Gunakan Gratis' : 'Pilih Paket' %>
+                    </a>
+                  </form>
+                <% } else { %>
+                  <a href="/auth/register?planId=<%= plan.id %>" class="btn <%= isPopular ? 'btn-primary' : 'btn-outline-primary' %> w-100 rounded-pill py-2 text-center fw-bold">
+                    <%= plan.price == 0 ? 'Gunakan Gratis' : 'Pilih Paket' %>
+                  </a>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+      
+      <div class="mt-4 text-muted small">
+        <p class="mb-1"><i class="bi bi-shield-lock me-1"></i> Pembayaran diproses dengan aman melalui payment gateway <strong>Duitku</strong>.</p>
+        <div class="d-flex justify-content-center gap-3 mt-2 fs-5 text-secondary">
+          <i class="bi bi-qr-code" title="QRIS ShopeePay/Gopay"></i>
+          <i class="bi bi-bank" title="Virtual Account"></i>
+          <i class="bi bi-wallet2" title="E-Wallet"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEAMANAN DAN PRIVASI -->
+  <section class="py-5" id="keamanan">
+    <div class="container py-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="text-primary fw-semibold">Keamanan Data</span>
+          <h2 class="fw-bold mt-2 mb-3">Privasi Anda adalah prioritas.</h2>
+          <p class="text-muted leading-relaxed mb-4">
+            LetCloud dirancang dengan pembatasan akses dan perlindungan dasar untuk menjaga file pengguna. Seluruh file disimpan pada infrastruktur penyimpanan LetCloud yang aman.
+          </p>
+          <div class="row g-3 small">
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-shield-fill-check text-success"></i>
+                <span>Akses tervalidasi berbasis akun dan workspace.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-shield-fill-check text-success"></i>
+                <span>File pribadi hanya dapat diakses oleh pemiliknya.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-shield-fill-check text-success"></i>
+                <span>Link berbagi file dapat dibatasi aksesnya.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-shield-fill-check text-success"></i>
+                <span>Recycle Bin melindungi file dari ketidaksengajaan.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-shield-fill-check text-success"></i>
+                <span>Aktivitas penting dicatat oleh sistem audit log.</span>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex align-items-start gap-2">
+                <i class="bi bi-shield-fill-check text-success"></i>
+                <span>Pembayaran invoice dilindungi enkripsi Duitku.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 text-center">
+          <div class="bg-light rounded-4 p-5 border d-inline-block">
+            <i class="bi bi-lock-fill text-primary" style="font-size: 5rem;"></i>
+            <h4 class="fw-bold mt-3">Enkripsi Akses</h4>
+            <p class="text-muted small mb-0" style="max-width: 300px; margin: 0 auto;">Setiap data request dilindungi otentikasi session login yang ketat untuk mencegah kebocoran file.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ ACCORDION -->
+  <section class="py-5 bg-light border-top border-bottom" id="faq">
+    <div class="container py-4" style="max-width: 800px;">
+      <div class="text-center mb-5">
+        <span class="text-primary fw-semibold">Butuh Bantuan</span>
+        <h2 class="fw-bold mt-2">Pertanyaan Populer (FAQ)</h2>
+      </div>
+      
+      <div class="accordion" id="faqAccordion">
+        <!-- Q1 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingOne">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+              Apa itu LetCloud?
+            </button>
+          </h2>
+          <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              LetCloud adalah platform penyimpanan cloud sederhana untuk pengguna Indonesia, dirancang untuk menyimpan dan mengelola file pribadi serta keluarga secara mudah langsung di web browser.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingTwo">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+              Apakah LetCloud dapat digunakan secara gratis?
+            </button>
+          </h2>
+          <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Ya, setelah mendaftar Anda akan langsung mendapatkan paket Free dengan kapasitas penyimpanan awal sebesar 5 GB secara gratis untuk file personal Anda.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingThree">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+              Apa perbedaan Personal dan Family?
+            </button>
+          </h2>
+          <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Paket Personal ditujukan untuk penggunaan mandiri oleh satu pengguna. Paket Family memungkinkan Anda membuat Workspace keluarga untuk berbagi kapasitas penyimpanan total dan mengundang hingga 5 orang anggota keluarga.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingFour">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+              Apakah anggota keluarga dapat melihat semua file saya?
+            </button>
+          </h2>
+          <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Tidak. Setiap anggota keluarga memiliki area pribadi terpisah yang aman. Anggota lain tidak dapat melihat file pribadi Anda kecuali Anda memindahkannya ke folder bersama atau membagikannya menggunakan link berbagi.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingFive">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+              File apa saja yang dapat diupload?
+            </button>
+          </h2>
+          <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Anda dapat mengupload berbagai tipe file seperti foto, video, berkas PDF, dokumen kerja, zip arsip, audio musik, dan file penting lainnya selama kapasitas penyimpanan Anda mencukupi.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingSix">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+              Bagaimana jika file terhapus?
+            </button>
+          </h2>
+          <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              File yang Anda hapus akan masuk ke dalam Recycle Bin (Keranjang Sampah). Anda dapat memulihkannya kembali ke lokasi asal sebelum Anda memilih untuk membersihkan Recycle Bin secara permanen.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingSeven">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSeven" aria-expanded="false" aria-controls="collapseSeven">
+              Bagaimana cara menambah kapasitas?
+            </button>
+          </h2>
+          <div id="collapseSeven" class="accordion-collapse collapse" aria-labelledby="headingSeven" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Anda dapat memilih untuk mengupgrade paket penyimpanan di halaman Langganan. Pilih paket langganan yang lebih besar (Basic, Family, atau Premium) untuk langsung menambahkan kapasitas storage Anda.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingEight">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEight" aria-expanded="false" aria-controls="collapseEight">
+              Metode pembayaran apa yang tersedia?
+            </button>
+          </h2>
+          <div id="collapseEight" class="accordion-collapse collapse" aria-labelledby="headingEight" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Melalui Duitku, kami mendukung berbagai metode pembayaran lokal Indonesia seperti QRIS (ShopeePay/Gopay/LinkAja), Virtual Account bank-bank lokal ternama, serta metode E-Wallet lainnya.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingNine">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNine" aria-expanded="false" aria-controls="collapseNine">
+              Apakah LetCloud memiliki aplikasi Android atau Windows?
+            </button>
+          </h2>
+          <div id="collapseNine" class="accordion-collapse collapse" aria-labelledby="headingNine" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Untuk versi awal, LetCloud diakses langsung secara praktis melalui web browser di komputer atau HP Anda. Aplikasi native untuk Android, iOS, dan Windows direncanakan untuk versi rilis berikutnya.
+            </div>
+          </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingTen">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTen" aria-expanded="false" aria-controls="collapseTen">
+              Bagaimana cara berhenti berlangganan?
+            </button>
+          </h2>
+          <div id="collapseTen" class="accordion-collapse collapse" aria-labelledby="headingTen" data-bs-parent="#faqAccordion">
+            <div class="accordion-body text-muted small">
+              Anda dapat beralih kembali ke paket Free secara gratis kapan saja di halaman Langganan jika kuota file Anda yang terpakai berada di bawah kuota gratis 5 GB.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA PENUTUP -->
+  <section class="py-5 text-center text-white bg-primary">
+    <div class="container py-4">
+      <h2 class="fw-bold mb-2">Mulai rapikan file Anda hari ini.</h2>
+      <p class="mb-4 opacity-75">Simpan file pribadi atau buat ruang penyimpanan bersama keluarga melalui LetCloud.</p>
+      <% if (user) { %>
+        <a href="/dashboard" class="btn btn-light text-primary btn-lg rounded-pill px-4 py-3 fw-bold">Buka Dashboard</a>
+      <% } else { %>
+        <a href="/auth/register" class="btn btn-light text-primary btn-lg rounded-pill px-4 py-3 fw-bold">Daftar Sekarang</a>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+          <h5 class="fw-bold text-primary mb-3"><i class="bi bi-cloud-sun-fill me-1"></i> LetCloud</h5>
+          <p class="text-muted small">Penyimpanan cloud sederhana untuk pribadi dan keluarga. Simpan foto, video, dokumen, dan file penting Anda dalam satu tempat.</p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="fw-bold small text-dark mb-3">Produk</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="#fitur">Fitur Utama</a></li>
+            <li class="mb-2"><a href="#keluarga">Paket Keluarga</a></li>
+            <li class="mb-2"><a href="#paket">Pilihan Paket</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="fw-bold small text-dark mb-3">Dukungan</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="#faq">FAQ</a></li>
+            <li class="mb-2"><a href="/contact">Hubungi Kami</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="fw-bold small text-dark mb-3">Legalitas</h6>
+          <ul class="list-unstyled small">
+            <li class="mb-2"><a href="/privacy-policy">Kebijakan Privasi</a></li>
+            <li class="mb-2"><a href="/terms-of-service">Syarat & Ketentuan</a></li>
+            <li class="mb-2"><a href="/refund-policy">Kebijakan Refund</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <h6 class="fw-bold small text-dark mb-3">Akses</h6>
+          <ul class="list-unstyled small">
+            <% if (user) { %>
+              <li class="mb-2"><a href="/dashboard">Dashboard</a></li>
+              <li class="mb-2"><a href="/auth/logout" class="text-danger">Logout</a></li>
+            <% } else { %>
+              <li class="mb-2"><a href="/auth/login">Masuk</a></li>
+              <li class="mb-2"><a href="/auth/register">Daftar Akun</a></li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+      <div class="border-top pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center small text-muted">
+        <p class="mb-0">&copy; <%= new Date().getFullYear() %> LetCloud Storage Indonesia. All rights reserved.</p>
+        <span class="small mt-2 mt-sm-0"><i class="bi bi-heart-fill text-danger me-1"></i> Terbuat untuk Keluarga Indonesia</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

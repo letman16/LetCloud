@@ -1,0 +1,152 @@
+<div class="row mb-4">
+  <div class="col-md-12">
+    <h1 class="h3 mb-0 text-gray-800">Transaksi Langganan</h1>
+    <p class="text-muted">Kelola status invoice transaksi pengguna, dan simulasikan callback dari Payment Gateway.</p>
+  </div>
+</div>
+
+<% if (typeof success_msg !== 'undefined' && success_msg) { %>
+  <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i> <%= success_msg %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<% if (typeof error_msg !== 'undefined' && error_msg) { %>
+  <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> <%= error_msg %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<% } %>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-dark text-white py-3">
+    <h6 class="m-0 fw-bold">Invoices Transaksi LetCloud</h6>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">No. Transaksi</th>
+            <th>Pengguna</th>
+            <th>Paket</th>
+            <th>Jumlah</th>
+            <th>Metode Pembayaran</th>
+            <th>Status</th>
+            <th>Tanggal Dibuat</th>
+            <th class="text-end pe-4">Simulasi Callback (Sandbox)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (transactions && transactions.length > 0) { %>
+            <% transactions.forEach(tx => { %>
+              <tr>
+                <td class="ps-4 fw-semibold text-dark">
+                  <code><%= tx.transaction_no %></code>
+                </td>
+                <td>
+                  <%= tx.user_email %>
+                  <span class="text-muted d-block small">Workspace: <%= tx.workspace_name %></span>
+                </td>
+                <td><span class="badge bg-secondary"><%= tx.plan_name %></span></td>
+                <td class="fw-bold">
+                  Rp <%= Number(tx.amount).toLocaleString('id-ID') %>
+                </td>
+                <td>
+                  <%= tx.payment_method || '-' %>
+                </td>
+                <td>
+                  <% if (tx.status === 'success') { %>
+                    <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Success</span>
+                  <% } else if (tx.status === 'pending') { %>
+                    <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill">Pending</span>
+                  <% } else { %>
+                    <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill"><%= tx.status.toUpperCase() %></span>
+                  <% } %>
+                </td>
+                <td class="small text-muted">
+                  <%= tx.created_at %>
+                </td>
+                <td class="text-end pe-4">
+                  <% if (tx.status === 'pending') { %>
+                    <div class="d-flex gap-2 justify-content-end">
+                      <button class="btn btn-sm btn-success rounded-pill px-3" 
+                        onclick="simulateTxCallback('<%= tx.transaction_no %>', <%= tx.amount %>, 'success')">
+                        <i class="bi bi-patch-check"></i> Approve
+                      </button>
+                      <button class="btn btn-sm btn-danger rounded-pill px-3" 
+                        onclick="simulateTxCallback('<%= tx.transaction_no %>', <%= tx.amount %>, 'failed')">
+                        <i class="bi bi-patch-exclamation"></i> Decline
+                      </button>
+                    </div>
+                  <% } else { %>
+                    <span class="text-muted small"><i class="bi bi-lock-fill"></i> Selesai Diproses</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                Tidak ada transaksi yang terdaftar.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function simulateTxCallback(transactionNo, amount, status) {
+    const statusText = status === 'success' ? 'MENYETUJUI' : 'MENOLAK';
+    const color = status === 'success' ? '#198754' : '#dc3545';
+    
+    Swal.fire({
+      title: 'Simulasi Webhook Callback?',
+      text: `Apakah Anda yakin ingin mensimulasikan callback status ${status.toUpperCase()} untuk transaksi "${transactionNo}"?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: color,
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: `Ya, ${statusText}`,
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const csrf = '<%= csrfToken %>';
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/admin/transactions/update-status';
+        
+        const inputTx = document.createElement('input');
+        inputTx.type = 'hidden';
+        inputTx.name = 'transactionNo';
+        inputTx.value = transactionNo;
+        
+        const inputAmount = document.createElement('input');
+        inputAmount.type = 'hidden';
+        inputAmount.name = 'amount';
+        inputAmount.value = amount;
+        
+        const inputStatus = document.createElement('input');
+        inputStatus.type = 'hidden';
+        inputStatus.name = 'status';
+        inputStatus.value = status;
+        
+        const inputCsrf = document.createElement('input');
+        inputCsrf.type = 'hidden';
+        inputCsrf.name = '_csrf';
+        inputCsrf.value = csrf;
+        
+        form.appendChild(inputTx);
+        form.appendChild(inputAmount);
+        form.appendChild(inputStatus);
+        form.appendChild(inputCsrf);
+        document.body.appendChild(form);
+        form.submit();
+      }
+    });
+  }
+</script>

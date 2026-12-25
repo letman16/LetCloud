@@ -1,0 +1,179 @@
+<div class="card border-0 shadow-sm p-4 bg-white rounded-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold mb-0"><i class="bi bi-people text-primary"></i> Kelola Pengguna LetCloud</h5>
+    <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#addUserModal">
+      <i class="bi bi-person-plus-fill me-1"></i> Tambah User
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle table-hover">
+      <thead>
+        <tr class="text-muted small border-bottom">
+          <th>Nama</th>
+          <th>Email</th>
+          <th>Role / Hak Akses</th>
+          <th>Tanggal Registrasi</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% usersList.forEach(item => { %>
+          <tr>
+            <td><strong><%= item.full_name %></strong></td>
+            <td><%= item.email %></td>
+            <td>
+              <% if (item.role === 'super_admin') { %>
+                <span class="badge bg-danger">Super Admin</span>
+              <% } else if (item.role === 'workspace_owner') { %>
+                <span class="badge bg-primary">Workspace Owner</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Member</span>
+                <% if (item.ownerInfo) { %>
+                  <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+                    Owner: <%= item.ownerInfo.name %> (<%= item.ownerInfo.email %>)
+                  </div>
+                <% } %>
+              <% } %>
+            </td>
+            <td class="text-muted small"><%= item.created_at %></td>
+            <td class="text-end">
+              <% if (item.role !== 'super_admin') { %>
+                <button class="btn btn-outline-primary btn-sm border-0 me-1" onclick="editUser(<%= item.id %>, '<%= item.full_name.replace(/'/g, "\\'") %>', '<%= item.email %>')">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-outline-danger btn-sm border-0" onclick="deleteUser(<%= item.id %>, '<%= item.full_name %>')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              <% } else { %>
+                <span class="text-muted small">-</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  function deleteUser(id, name) {
+    Swal.fire({
+      title: `Hapus User ${name}?`,
+      text: "Seluruh workspace dan file miliknya akan dihapus secara permanen dari server!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#dc3545',
+      cancelButtonColor: '#aaa',
+      confirmButtonText: 'Ya, Hapus Permanen',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/admin/users/delete';
+        
+        const inputId = document.createElement('input');
+        inputId.type = 'hidden';
+        inputId.name = 'userId';
+        inputId.value = id;
+        
+        const inputCsrf = document.createElement('input');
+        inputCsrf.type = 'hidden';
+        inputCsrf.name = '_csrf';
+        inputCsrf.value = document.querySelector('input[name="_csrf"]')?.value || '<%= csrfToken %>';
+        
+        form.appendChild(inputId);
+        form.appendChild(inputCsrf);
+        document.body.appendChild(form);
+        form.submit();
+      }
+    });
+  }
+
+  function editUser(id, fullName, email) {
+    document.getElementById('editUserId').value = id;
+    document.getElementById('editFullName').value = fullName;
+    document.getElementById('editEmail').value = email;
+    const editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
+    editModal.show();
+  }
+</script>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/admin/users/create" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Tambah Pengguna Baru</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-start">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Nama Lengkap</label>
+            <input type="text" name="fullName" class="form-control" placeholder="Nama lengkap user" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Alamat Email</label>
+            <input type="email" name="email" class="form-control" placeholder="user@gmail.com" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Min. 6 karakter" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Role / Hak Akses</label>
+            <select name="role" class="form-select" required>
+              <option value="workspace_owner">Workspace Owner</option>
+              <option value="member">Member</option>
+              <option value="super_admin">Super Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <form action="/admin/users/update" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="userId" id="editUserId">
+        
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Edit Pengguna</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-start">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Nama Lengkap</label>
+            <input type="text" name="fullName" id="editFullName" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Alamat Email</label>
+            <input type="email" name="email" id="editEmail" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Password Baru (Kosongkan jika tidak diubah)</label>
+            <input type="password" name="password" class="form-control" placeholder="Password baru">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

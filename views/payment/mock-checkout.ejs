@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Pembayaran LetPay - LetCloud</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100" style="background-color: #f1f3f5;">
+
+  <div class="container text-center" style="max-width: 480px;">
+    <div class="mb-4">
+      <h3 class="fw-bold text-primary"><i class="bi bi-wallet2 me-1"></i> LetPay Simulator</h3>
+      <span class="badge bg-warning text-dark">Mode Simulasi LetCloud</span>
+    </div>
+
+    <div class="card border-0 shadow-lg p-4 bg-white text-start rounded-4">
+      <div class="border-bottom pb-3 mb-3">
+        <h5 class="fw-bold mb-1">Rincian Pembayaran</h5>
+        <p class="text-muted small mb-0">Nomor Invoice: <strong class="text-dark"><%= transactionNo %></strong></p>
+      </div>
+
+      <div class="mb-3">
+        <label class="small text-muted d-block">Paket Langganan</label>
+        <span class="fw-bold"><%= planName %></span>
+      </div>
+
+      <div class="mb-4">
+        <label class="small text-muted d-block">Total Tagihan</label>
+        <span class="fs-3 fw-bold text-success">Rp <%= Number(amount).toLocaleString('id-ID') %></span>
+      </div>
+
+      <!-- Payment Option Selection Simulator -->
+      <div class="mb-4">
+        <label class="form-label small fw-semibold text-muted">Pilih Metode Pembayaran</label>
+        <div class="list-group">
+          <label class="list-group-item d-flex gap-3 align-items-center rounded-3 mb-2 p-3 cursor-pointer">
+            <input class="form-check-input flex-shrink-0" type="radio" name="payMethod" value="QRIS" checked>
+            <span>
+              <strong>QRIS (LinkAja, OVO, GoPay)</strong>
+              <small class="d-block text-muted">Simulasi scan kode QR</small>
+            </span>
+          </label>
+          <label class="list-group-item d-flex gap-3 align-items-center rounded-3 mb-2 p-3 cursor-pointer">
+            <input class="form-check-input flex-shrink-0" type="radio" name="payMethod" value="VA_MANDIRI">
+            <span>
+              <strong>Virtual Account Mandiri</strong>
+              <small class="d-block text-muted">Simulasi pembayaran kode VA</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex flex-column gap-2 mt-4">
+        <form action="/payment/simulate-callback" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="transactionNo" value="<%= transactionNo %>">
+          <input type="hidden" name="amount" value="<%= amount %>">
+          <input type="hidden" name="status" value="success">
+          <button type="submit" class="btn btn-primary w-100 rounded-pill py-2.5 fw-bold">
+            Bayar Sekarang (Simulasi Berhasil)
+          </button>
+        </form>
+
+        <form action="/payment/simulate-callback" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="transactionNo" value="<%= transactionNo %>">
+          <input type="hidden" name="amount" value="<%= amount %>">
+          <input type="hidden" name="status" value="failed">
+          <button type="submit" class="btn btn-outline-danger w-100 rounded-pill py-2">
+            Simulasi Gagal
+          </button>
+        </form>
+
+        <a href="/subscription" class="text-center text-decoration-none small text-muted mt-2">Batalkan Transaksi</a>
+      </div>
+    </div>
+
+    <p class="text-muted small mt-4">&copy; 2026 LetCloud Developer Sandbox.</p>
+  </div>
+
+</body>
+</html>

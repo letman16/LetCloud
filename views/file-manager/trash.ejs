@@ -1,0 +1,300 @@
+<div class="card trash-manager-card border-0 bg-white rounded-4 shadow-sm p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h4 class="fw-bold mb-1 text-dark">
+        <i class="bi bi-trash3 text-danger me-2"></i>
+        <%= trashContent ? `Isi Folder “${trashContent.root.name}”` : 'Recycle Bin' %>
+      </h4>
+      <p class="text-muted small mb-0">
+        Item disimpan selama <strong>30 hari</strong>. Folder yang dihapus ditampilkan sebagai satu kelompok.
+      </p>
+    </div>
+    <% if (!trashContent && (folders.length > 0 || files.length > 0)) { %>
+      <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="emptyTrash()">
+        <i class="bi bi-trash-fill me-1"></i> Kosongkan Recycle Bin
+      </button>
+    <% } %>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <a href="<%= trashContent ? '/files/trash' : '/files' %>" class="btn btn-light btn-sm border rounded-pill px-3">
+      <i class="bi bi-arrow-left"></i> <%= trashContent ? 'Kembali ke Recycle Bin' : 'Kembali ke Explorer' %>
+    </a>
+    <% if (!trashContent) { %>
+      <div class="btn-group btn-group-sm" role="group" aria-label="Filter Recycle Bin">
+        <a href="/files/trash?filter=all" class="btn <%= filter === 'all' ? 'btn-primary' : 'btn-outline-primary' %>">Semua</a>
+        <a href="/files/trash?filter=folder" class="btn <%= filter === 'folder' ? 'btn-primary' : 'btn-outline-primary' %>">Folder</a>
+        <a href="/files/trash?filter=file" class="btn <%= filter === 'file' ? 'btn-primary' : 'btn-outline-primary' %>">File</a>
+      </div>
+    <% } %>
+  </div>
+
+  <% if (trashContent) { %>
+    <nav aria-label="Breadcrumb isi folder terhapus" class="mb-4">
+      <ol class="breadcrumb bg-light border rounded-3 px-3 py-2 mb-0">
+        <% trashContent.breadcrumbs.forEach((crumb, index) => { %>
+          <li class="breadcrumb-item <%= index === trashContent.breadcrumbs.length - 1 ? 'active' : '' %>">
+            <% if (index === trashContent.breadcrumbs.length - 1) { %>
+              <%= crumb.name %>
+            <% } else { %>
+              <a href="/files/trash/folder/<%= trashContent.root.id %>?folder=<%= crumb.id %>"><%= crumb.name %></a>
+            <% } %>
+          </li>
+        <% }) %>
+      </ol>
+    </nav>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle trash-content-table">
+        <thead>
+          <tr class="text-muted small">
+            <th>Nama</th>
+            <th>Tipe</th>
+            <th>Ukuran</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% trashContent.folders.forEach(folder => { %>
+            <tr>
+              <td>
+                <a class="d-flex align-items-center gap-2 text-decoration-none fw-semibold"
+                   href="/files/trash/folder/<%= trashContent.root.id %>?folder=<%= folder.id %>">
+                  <i class="bi bi-folder-fill text-secondary fs-4"></i>
+                  <span class="text-truncate"><%= folder.name %></span>
+                </a>
+              </td>
+              <td><span class="badge bg-light text-dark border">Folder</span></td>
+              <td class="text-muted">—</td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-outline-primary btn-sm" onclick="openRestore(<%= folder.id %>, true, '<%= folder.name.replace(/'/g, "\\'") %>')">
+                  <i class="bi bi-arrow-counterclockwise"></i> Pulihkan
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="permanentlyDeleteItem(<%= folder.id %>, true, '<%= folder.name.replace(/'/g, "\\'") %>')">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+          <% trashContent.files.forEach(file => { %>
+            <tr>
+              <td>
+                <span class="d-flex align-items-center gap-2">
+                  <i class="bi <%= file.iconClass %> fs-4"></i>
+                  <span class="text-truncate"><%= file.original_name %></span>
+                </span>
+              </td>
+              <td><span class="badge bg-light text-dark border">File</span></td>
+              <td><%= file.sizeStr %></td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-outline-primary btn-sm" onclick="openRestore(<%= file.id %>, false, '<%= file.original_name.replace(/'/g, "\\'") %>')">
+                  <i class="bi bi-arrow-counterclockwise"></i> Pulihkan
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="permanentlyDeleteItem(<%= file.id %>, false, '<%= file.original_name.replace(/'/g, "\\'") %>')">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (trashContent.folders.length === 0 && trashContent.files.length === 0) { %>
+            <tr><td colspan="4" class="text-center text-muted py-5">Folder ini tidak memiliki isi yang masih berada di Recycle Bin.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <% if (folders.length > 0) { %>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-4">
+        <% folders.forEach(folder => { %>
+          <div class="col">
+            <article class="card trash-root-card h-100 border rounded-4 p-3">
+              <div class="d-flex gap-3">
+                <i class="bi bi-folder-fill text-secondary trash-root-icon"></i>
+                <div class="min-w-0 flex-grow-1">
+                  <h5 class="fw-bold text-truncate mb-1" title="<%= folder.name %>"><%= folder.name %></h5>
+                  <p class="small text-muted mb-2">
+                    <%= folder.subfolder_count %> folder · <%= folder.file_count %> file · <%= folder.totalSizeStr %>
+                  </p>
+                  <dl class="small mb-3">
+                    <div class="d-flex gap-2"><dt class="text-muted fw-normal">Lokasi asal:</dt><dd class="mb-1 text-truncate"><%= folder.originalLocation %></dd></div>
+                    <div class="d-flex gap-2"><dt class="text-muted fw-normal">Dihapus:</dt><dd class="mb-0"><%= folder.deletedAt %></dd></div>
+                  </dl>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-auto">
+                <a href="/files/trash/folder/<%= folder.id %>" class="btn btn-light border btn-sm">
+                  <i class="bi bi-folder2-open"></i> Lihat Isi
+                </a>
+                <button class="btn btn-outline-primary btn-sm" onclick="openRestore(<%= folder.id %>, true, '<%= folder.name.replace(/'/g, "\\'") %>')">
+                  <i class="bi bi-arrow-counterclockwise"></i> Pulihkan
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="permanentlyDeleteItem(<%= folder.id %>, true, '<%= folder.name.replace(/'/g, "\\'") %>')">
+                  <i class="bi bi-trash3"></i> Hapus Permanen
+                </button>
+              </div>
+            </article>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (files.length > 0) { %>
+      <h6 class="fw-bold text-muted mb-3">File yang Dihapus Langsung</h6>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle trash-content-table">
+          <thead>
+            <tr class="text-muted small">
+              <th>Nama File</th>
+              <th>Lokasi Asal</th>
+              <th>Ukuran</th>
+              <th>Dihapus</th>
+              <th class="text-end">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% files.forEach(file => { %>
+              <tr>
+                <td><span class="d-flex align-items-center gap-2"><i class="bi <%= file.iconClass %> fs-4"></i><span class="text-truncate"><%= file.original_name %></span></span></td>
+                <td class="small text-muted"><%= file.originalLocation %></td>
+                <td><%= file.sizeStr %></td>
+                <td class="small text-muted"><%= file.deletedAt %></td>
+                <td class="text-end text-nowrap">
+                  <button class="btn btn-outline-primary btn-sm" onclick="openRestore(<%= file.id %>, false, '<%= file.original_name.replace(/'/g, "\\'") %>')">Pulihkan</button>
+                  <button class="btn btn-outline-danger btn-sm" onclick="permanentlyDeleteItem(<%= file.id %>, false, '<%= file.original_name.replace(/'/g, "\\'") %>')"><i class="bi bi-trash3"></i></button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+
+    <% if (folders.length === 0 && files.length === 0) { %>
+      <div class="text-center py-5 text-muted">
+        <i class="bi bi-trash3 fs-1 text-primary-subtle d-block mb-2"></i>
+        <h5>Recycle Bin Kosong</h5>
+        <p class="small">Tidak ada item yang sesuai dengan filter ini.</p>
+      </div>
+    <% } %>
+  <% } %>
+</div>
+
+<div class="modal fade" id="restoreModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content rounded-4 border-0 shadow" method="POST" action="/files/trash/restore">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Pulihkan <span id="restore-item-name"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="id" id="restore-item-id">
+        <input type="hidden" name="isFolder" id="restore-is-folder">
+
+        <label class="form-label fw-semibold">Lokasi pemulihan</label>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="restoreMode" id="restore-structure" value="structure" checked onchange="toggleRestoreDestination()">
+          <label class="form-check-label" for="restore-structure">
+            Pulihkan beserta struktur folder asal <span class="badge bg-primary-subtle text-primary">Default</span>
+          </label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="radio" name="restoreMode" id="restore-location" value="location" onchange="toggleRestoreDestination()">
+          <label class="form-check-label" for="restore-location">Pulihkan ke lokasi lain</label>
+        </div>
+
+        <div id="restore-destination-wrap" class="mb-3 d-none">
+          <label for="restore-destination" class="form-label">Folder tujuan</label>
+          <select class="form-select" name="destinationFolderId" id="restore-destination">
+            <option value="">File Saya (Root)</option>
+            <% allFolders.forEach(folder => { %>
+              <option value="<%= folder.id %>"><%= folder.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <label for="restore-conflict-strategy" class="form-label fw-semibold">Jika nama sudah ada</label>
+        <select class="form-select" name="conflictStrategy" id="restore-conflict-strategy">
+          <option value="rename">Ganti nama hasil pemulihan</option>
+          <option value="merge" id="restore-merge-option">Gabungkan folder</option>
+          <option value="cancel">Batalkan jika terjadi konflik</option>
+        </select>
+        <div class="form-text">File konflik akan memakai nama aman seperti “nama (dipulihkan).ext”.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-counterclockwise"></i> Pulihkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<form id="trash-action-form" method="POST" class="d-none">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="id" id="trash-action-id">
+  <input type="hidden" name="isFolder" id="trash-action-is-folder">
+</form>
+
+<script>
+  function openRestore(id, isFolder, name) {
+    document.getElementById('restore-item-id').value = id;
+    document.getElementById('restore-is-folder').value = isFolder;
+    document.getElementById('restore-item-name').textContent = `“${name}”`;
+    document.getElementById('restore-structure').checked = true;
+    document.getElementById('restore-conflict-strategy').value = 'rename';
+    document.getElementById('restore-merge-option').disabled = !isFolder;
+    toggleRestoreDestination();
+    new bootstrap.Modal(document.getElementById('restoreModal')).show();
+  }
+
+  function toggleRestoreDestination() {
+    const useOtherLocation = document.getElementById('restore-location').checked;
+    document.getElementById('restore-destination-wrap').classList.toggle('d-none', !useOtherLocation);
+  }
+
+  function permanentlyDeleteItem(id, isFolder, name) {
+    Swal.fire({
+      title: 'Hapus Permanen?',
+      text: isFolder
+        ? `Folder “${name}” dan seluruh isi kelompok penghapusannya akan dihapus selamanya.`
+        : `File “${name}” akan dihapus selamanya.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ea4335',
+      confirmButtonText: 'Hapus Permanen',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+      submitTrashAction('/files/trash/delete-permanent', id, isFolder);
+    });
+  }
+
+  function emptyTrash() {
+    Swal.fire({
+      title: 'Kosongkan Recycle Bin?',
+      text: 'Semua kelompok, folder, dan file di Recycle Bin akan dihapus permanen.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ea4335',
+      confirmButtonText: 'Kosongkan',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+      const form = document.getElementById('trash-action-form');
+      form.action = '/files/trash/empty';
+      form.querySelector('[name="id"]').disabled = true;
+      form.querySelector('[name="isFolder"]').disabled = true;
+      form.submit();
+    });
+  }
+
+  function submitTrashAction(action, id, isFolder) {
+    const form = document.getElementById('trash-action-form');
+    form.action = action;
+    document.getElementById('trash-action-id').disabled = false;
+    document.getElementById('trash-action-is-folder').disabled = false;
+    document.getElementById('trash-action-id').value = id;
+    document.getElementById('trash-action-is-folder').value = isFolder;
+    form.submit();
+  }
+</script>

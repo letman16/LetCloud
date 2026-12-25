@@ -1,0 +1,70 @@
+<div class="card border-0 shadow-sm p-4 bg-white rounded-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-sliders text-primary"></i> Pengaturan Penyimpanan Lokal</h5>
+  <p class="text-muted small">Tentukan lokasi folder tempat seluruh file user disimpan pada server lokal komputer ini.</p>
+  
+  <form action="/admin/settings/update-storage" method="POST" class="col-lg-6">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="mb-3">
+      <label for="storage_path" class="form-label fw-semibold">Storage Root Path</label>
+      <input type="text" class="form-control" id="storage_path" name="storage_path" required value="<%= settings.storage_root_path %>">
+      <div class="form-text small">Contoh: <code>C:/LetCloudStorage</code> atau <code>D:/LetCloudStorage</code></div>
+    </div>
+    <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan Lokasi</button>
+  </form>
+</div>
+
+<div class="card border-0 shadow-sm p-4 bg-white rounded-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-credit-card text-danger"></i> Integrasi LetPay Payment Gateway</h5>
+  <p class="text-muted small">Konfigurasikan API Key, Secret Key, dan Callback Secret dari LetPay untuk memproses pembayaran invoice secara otomatis.</p>
+  
+  <form action="/admin/settings/update-payment" method="POST" class="col-lg-6">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    
+    <div class="mb-3">
+      <label for="api_key" class="form-label fw-semibold">LetPay API Key</label>
+      <input type="password" class="form-control" id="api_key" name="api_key" required value="<%= settings.letpay_api_key %>">
+    </div>
+
+    <div class="mb-3">
+      <label for="secret_key" class="form-label fw-semibold">LetPay Secret Key</label>
+      <input type="password" class="form-control" id="secret_key" name="secret_key" required value="<%= settings.letpay_secret_key %>">
+    </div>
+
+    <div class="mb-3">
+      <label for="callback_secret" class="form-label fw-semibold">LetPay Callback Secret</label>
+      <input type="password" class="form-control" id="callback_secret" name="callback_secret" required value="<%= settings.letpay_callback_secret %>">
+    </div>
+
+    <div class="mb-3 form-check form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" id="sandbox_mode" name="sandbox_mode" value="1" <%= settings.letpay_sandbox_mode === '1' ? 'checked' : '' %>>
+      <label class="form-check-label fw-semibold" for="sandbox_mode">Gunakan Mode Sandbox (Uji Coba)</label>
+    </div>
+
+    <div class="mb-3">
+      <label for="base_url" class="form-label fw-semibold">LetPay Base URL</label>
+      <input type="text" class="form-control" id="base_url" name="base_url" required value="<%= settings.letpay_base_url %>">
+      <div class="form-text small">Default: <code>https://letpay.hk1m.com</code> (atau <code>http://localhost:3002</code> untuk pengujian lokal).</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="callback_url" class="form-label fw-semibold">Callback URL</label>
+      <input type="text" class="form-control" id="callback_url" name="callback_url" required value="<%= settings.letpay_callback_url %>">
+      <div class="form-text small">Daftarkan URL ini pada dashboard merchant LetPay.</div>
+    </div>
+
+    <button type="submit" class="btn btn-danger rounded-pill px-4">Simpan Kredensial</button>
+  </form>
+</div>
+
+<div class="card border-0 shadow-sm p-4 bg-white rounded-4">
+  <h5 class="fw-bold mb-3 text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill text-warning"></i> Mode Pemeliharaan (Maintenance Mode)</h5>
+  <p class="text-muted small">Jika diaktifkan, user biasa tidak akan dapat mengakses file manager dan dashboard. Hanya Super Admin yang dapat masuk ke panel.</p>
+  
+  <form action="/admin/settings/toggle-maintenance" method="POST" class="col-lg-6">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="mb-3 form-check form-switch">
+      <input class="form-check-input" type="checkbox" role="switch" id="maintenance" name="maintenance" value="1" <%= settings.maintenance_mode === '1' ? 'checked' : '' %> onchange="this.form.submit()">
+      <label class="form-check-label fw-semibold text-danger" for="maintenance">Aktifkan Maintenance Mode</label>
+    </div>
+  </form>
+</div>

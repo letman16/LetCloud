@@ -1,0 +1,118 @@
+<!-- Admin Dashboard Statistics -->
+<div class="row g-3 mb-4">
+  <!-- Users -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100 d-flex flex-row align-items-center gap-3">
+      <div class="bg-primary text-white p-3 rounded-4 fs-3"><i class="bi bi-people-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0"><%= stats.totalUsers %></h3>
+        <span class="text-muted small">Total User Terdaftar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspaces -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100 d-flex flex-row align-items-center gap-3">
+      <div class="bg-success text-white p-3 rounded-4 fs-3"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0"><%= stats.totalWorkspaces %></h3>
+        <span class="text-muted small">Active Workspaces</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storage Used -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100 d-flex flex-row align-items-center gap-3">
+      <div class="bg-warning text-white p-3 rounded-4 fs-3"><i class="bi bi-hdd-fill"></i></div>
+      <div>
+        <h4 class="fw-bold mb-0"><%= stats.storageUsedStr %></h4>
+        <span class="text-muted small">Total Data Disimpan</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revenue -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100 d-flex flex-row align-items-center gap-3">
+      <div class="bg-danger text-white p-3 rounded-4 fs-3"><i class="bi bi-wallet2"></i></div>
+      <div>
+        <h4 class="fw-bold mb-0">Rp <%= Number(stats.totalRevenue).toLocaleString('id-ID') %></h4>
+        <span class="text-muted small">Total Pendapatan</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Users list -->
+  <div class="col-md-6 col-12">
+    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-person-plus text-primary"></i> User Terdaftar Baru</h5>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr class="text-muted small">
+              <th>Nama</th>
+              <th>Email</th>
+              <th class="text-end">Terdaftar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentUsers.forEach(user => { %>
+              <tr>
+                <td><strong><%= user.full_name %></strong></td>
+                <td><%= user.email %></td>
+                <td class="text-end text-muted small"><%= user.created_at %></td>
+              </tr>
+            <% }) %>
+            <% if (recentUsers.length === 0) { %>
+              <tr><td colspan="3" class="text-center text-muted small">Belum ada user terdaftar.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Transactions list -->
+  <div class="col-md-6 col-12">
+    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100">
+      <h5 class="fw-bold mb-3"><i class="bi bi-credit-card text-danger"></i> Pembayaran Terbaru</h5>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr class="text-muted small">
+              <th>Invoice</th>
+              <th>Jumlah</th>
+              <th>Status</th>
+              <th class="text-end">Waktu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentTransactions.forEach(tx => { %>
+              <tr>
+                <td><code class="small"><%= tx.transaction_no %></code></td>
+                <td>Rp <%= Number(tx.amount).toLocaleString('id-ID') %></td>
+                <td>
+                  <% if (tx.status === 'success') { %>
+                    <span class="badge bg-success">Success</span>
+                  <% } else if (tx.status === 'pending') { %>
+                    <span class="badge bg-warning">Pending</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary"><%= tx.status %></span>
+                  <% } %>
+                </td>
+                <td class="text-end text-muted small"><%= tx.created_at %></td>
+              </tr>
+            <% }) %>
+            <% if (recentTransactions.length === 0) { %>
+              <tr><td colspan="4" class="text-center text-muted small">Belum ada transaksi pembayaran.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

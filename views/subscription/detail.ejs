@@ -1,0 +1,77 @@
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    
+    <div class="card border-0 bg-white rounded-4 shadow-sm p-4 mb-4">
+      <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+        <div>
+          <h4 class="fw-bold mb-0 text-dark">Detail Transaksi</h4>
+          <span class="text-muted small">Invoice: <%= transaction.transaction_no %></span>
+        </div>
+        <div>
+          <% if (transaction.status === 'success') { %>
+            <span class="badge bg-success-subtle text-success px-3 py-2 fs-7 rounded-pill">SUKSES / LUNAS</span>
+          <% } else if (transaction.status === 'pending') { %>
+            <span class="badge bg-warning-subtle text-warning px-3 py-2 fs-7 rounded-pill">MENUNGGU PEMBAYARAN</span>
+          <% } else if (transaction.status === 'expired') { %>
+            <span class="badge bg-secondary-subtle text-secondary px-3 py-2 fs-7 rounded-pill">EXPIRED</span>
+          <% } else { %>
+            <span class="badge bg-danger-subtle text-danger px-3 py-2 fs-7 rounded-pill"><%= transaction.status.toUpperCase() %></span>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <div class="row g-3">
+          <div class="col-6">
+            <span class="small text-muted d-block">Paket Penyimpanan</span>
+            <span class="fw-bold text-dark"><%= transaction.plan_name %></span>
+          </div>
+          <div class="col-6 text-end">
+            <span class="small text-muted d-block">Total Tagihan</span>
+            <span class="fw-bold text-primary h5 mb-0">Rp <%= new Intl.NumberFormat('id-ID').format(transaction.amount) %></span>
+          </div>
+          
+          <div class="col-6">
+            <span class="small text-muted d-block">Metode Pembayaran</span>
+            <span class="fw-semibold text-dark"><%= transaction.payment_method || '-' %></span>
+          </div>
+          <div class="col-6 text-end">
+            <span class="small text-muted d-block">Tanggal Dibuat</span>
+            <span class="small text-dark"><%= new Date(transaction.created_at).toLocaleString('id-ID') %></span>
+          </div>
+          
+          <% if (transaction.payment_gateway_ref) { %>
+            <div class="col-12 border-top pt-3">
+              <span class="small text-muted d-block">Referensi LetPay ID</span>
+              <span class="font-monospace text-primary small"><%= transaction.payment_gateway_ref %></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (transaction.status === 'pending') { %>
+        <div class="alert alert-info py-2 px-3 mb-4 fs-7">
+          <i class="bi bi-info-circle-fill me-1"></i> Transaksi ini masih berstatus pending. Silakan lakukan pembayaran menggunakan tombol di bawah.
+        </div>
+        
+        <form action="/subscription/pay/<%= transaction.transaction_no %>" method="POST">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-primary w-100 py-3 rounded-pill fw-bold">
+            <i class="bi bi-wallet2 me-1"></i> Bayar Sekarang dengan LetPay
+          </button>
+        </form>
+      <% } else if (transaction.status === 'success') { %>
+        <div class="alert alert-success py-2 px-3 mb-0 fs-7 text-center">
+          <i class="bi bi-check-circle-fill me-1"></i> Pembayaran berhasil diproses dan langganan Anda telah diperbarui.
+        </div>
+      <% } %>
+
+      <div class="text-center mt-4 pt-3 border-top">
+        <a href="/subscription" class="btn btn-outline-secondary btn-sm px-4 rounded-pill">
+          <i class="bi bi-arrow-left me-1"></i> Kembali ke Riwayat Langganan
+        </a>
+      </div>
+    </div>
+    
+  </div>
+</div>
